@@ -16,8 +16,8 @@ const envSchema = z.object({
   FACILITATOR_PRIVATE_KEY: z
     .string()
     .regex(/^0x[0-9a-fA-F]{64}$/, 'FACILITATOR_PRIVATE_KEY must be a 0x-prefixed 32-byte hex key'),
-  ARBITRUM_RPC_URL: rpcList.default('https://arb1.arbitrum.io/rpc'),
-  BASE_RPC_URL: rpcList.default('https://mainnet.base.org'),
+  ARBITRUM_RPC_URL: rpcList.prefault('https://arb1.arbitrum.io/rpc'),
+  BASE_RPC_URL: rpcList.prefault('https://mainnet.base.org'),
   ENABLE_ARBITRUM: flag,
   ENABLE_BASE: flag,
   PORT: z.coerce.number().int().min(1).max(65535).default(3402),
