@@ -41,7 +41,7 @@
     "tsup": "^8.3.0",
     "tsx": "^4.23.15",
     "typescript": "^5.6.0",
-    "vitest": "^4.1.12"
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=20"
