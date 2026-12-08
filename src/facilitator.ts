@@ -23,7 +23,7 @@ import { checkBrokenPermitSponsoring } from './guards.js';
 import { KeyedLock } from './keyed-lock.js';
 import type { Logger } from './logger.js';
 import { inspectApproval, isNonceAlreadyUsedError, planApprovalGas, type ApprovalInspection } from './sponsor.js';
-import { errorText, redact } from './redact.js';
+import { errorText, redact, redactResult } from './redact.js';
 
 const CHAINS: Record<string, Chain> = { [ARBITRUM_ONE]: arbitrum, [BASE]: base };
 const CONFIRMATION_POLL_MS = 500;
@@ -188,6 +188,47 @@ function buildNetworkSigner(config: FacilitatorConfig, network: string, rpcUrls:
   return { account, publicClient, signer, approvalSigner };
 }
 
+interface SettleLogRequirements {
+  network: string;
+  asset: string;
+  amount: string;
+  payTo: string;
+}
+
+interface SettleLogResult {
+  success: boolean;
+  errorReason?: string;
+  errorMessage?: string;
+  payer?: string;
+  transaction: string;
+  network: string;
+}
+
+/**
+ * The log line for a finished settle. A settle that returned success:false is a
+ * warning that carries the library's reason, so a seller's bare 402 can be
+ * traced to its cause; free-text fields are redacted like every other reason.
+ */
+export function settleLogEntry(
+  requirements: SettleLogRequirements,
+  result: SettleLogResult,
+): { level: 'info' | 'warn'; fields: Record<string, unknown> } {
+  const fields: Record<string, unknown> = {
+    network: requirements.network,
+    asset: requirements.asset,
+    amount: requirements.amount,
+    payTo: requirements.payTo,
+    payer: result.payer,
+    transaction: result.transaction,
+    success: result.success,
+  };
+  if (result.success) return { level: 'info', fields };
+  const failed = redactResult({ errorReason: result.errorReason, errorMessage: result.errorMessage });
+  if (failed.errorReason) fields.errorReason = failed.errorReason;
+  if (failed.errorMessage) fields.errorMessage = failed.errorMessage;
+  return { level: 'warn', fields };
+}
+
 export function createFacilitator(config: FacilitatorConfig, log: Logger): FacilitatorRuntime {
   const facilitator = new x402Facilitator();
   const publicClients = new Map<string, PublicClient>();
@@ -230,15 +271,8 @@ export function createFacilitator(config: FacilitatorConfig, log: Logger): Facil
       log.warn('verify failed', { network: requirements.network, asset: requirements.asset, error: redact(error.message) });
     })
     .onAfterSettle(async ({ requirements, result }) => {
-      log.info('settle', {
-        network: requirements.network,
-        asset: requirements.asset,
-        amount: requirements.amount,
-        payTo: requirements.payTo,
-        payer: result.payer,
-        transaction: result.transaction,
-        success: result.success,
-      });
+      const entry = settleLogEntry(requirements, result);
+      log[entry.level]('settle', entry.fields);
     })
     .onSettleFailure(async ({ requirements, error }) => {
       log.error('settle failed', { network: requirements.network, asset: requirements.asset, error: redact(error.message) });
