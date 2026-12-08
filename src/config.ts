@@ -42,6 +42,11 @@ const envSchema = z.object({
   // providers (Alchemy free tier) cap eth_getLogs ranges far below that, so the index
   // reads from its own endpoint, public by default, while settlement keeps ARBITRUM_RPC_URL.
   STATS_RPC_URL: z.string().url().default('https://arb1.arbitrum.io/rpc'),
+  // Where GET /discovery/resources is forwarded from: a seller's v1 discovery list.
+  // Empty turns the route off.
+  DISCOVERY_SOURCE_URL: z
+    .union([z.literal(''), z.string().url()])
+    .default('https://chat.sperax.io/api/x402-discovery/resources'),
 });
 
 export interface NetworkConfig {
@@ -75,6 +80,8 @@ export interface FacilitatorConfig {
   statsFromBlock: bigint;
   /** Arbitrum RPC the settlement index reads logs from (separate from settlement). */
   statsRpcUrl: string;
+  /** Source of GET /discovery/resources; undefined when the route is off. */
+  discoverySourceUrl: string | undefined;
 }
 
 /** Parse and validate configuration. Arbitrum is on by default, Base is opt-in. */
@@ -111,5 +118,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): FacilitatorCon
     statsFromBlock: e.STATS_FROM_BLOCK,
     statsRpcUrl: e.STATS_RPC_URL,
     contactEmail: e.CONTACT_EMAIL,
+    discoverySourceUrl: e.DISCOVERY_SOURCE_URL || undefined,
   };
 }

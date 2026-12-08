@@ -9,6 +9,7 @@ import { ARBITRUM_ONE, PAYMENT_ASSETS, requirementsExtra } from './assets.js';
 import type { FacilitatorConfig } from './config.js';
 import type { FacilitatorRuntime } from './facilitator.js';
 import { mountDemo } from './demo.js';
+import { mountDiscovery } from './discovery-resources.js';
 import { clientAddress } from './forwarded.js';
 import type { Logger } from './logger.js';
 import { SettlementIndex } from './stats.js';
@@ -82,7 +83,7 @@ export function createApp(runtime: FacilitatorRuntime, config: FacilitatorConfig
       x402Version: 2,
       signer: runtime.address,
       networks: runtime.networks,
-      endpoints: ['GET /supported', 'GET /assets', 'POST /verify', 'POST /settle', 'GET /health', 'GET /ready', 'GET /stats', 'GET /demo', 'GET /openapi.json'],
+      endpoints: ['GET /supported', 'GET /assets', 'POST /verify', 'POST /settle', 'GET /health', 'GET /ready', 'GET /stats', 'GET /demo', 'GET /openapi.json', ...(config.discoverySourceUrl ? ['GET /discovery/resources'] : [])],
     }),
   );
 
@@ -186,6 +187,8 @@ export function createApp(runtime: FacilitatorRuntime, config: FacilitatorConfig
       contactEmail: config.contactEmail,
     });
   }
+
+  if (config.discoverySourceUrl) mountDiscovery(app, { sourceUrl: config.discoverySourceUrl, log });
 
   app.notFound((c) => c.json({ error: 'not_found' }, 404));
   return app;
