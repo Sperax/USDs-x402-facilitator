@@ -68,6 +68,7 @@ The container is stateless and listens on `PORT`, so it runs as-is on Cloud Run,
 | `GET` | `/demo` | Public demo page: live settlement stats and copy-paste buyer code |
 | `GET` | `/demo/usds-snapshot` | Paid demo route (when `DEMO_PAY_TO` is set): a live USDs supply snapshot for `DEMO_PRICE` USDs |
 | `GET` | `/openapi.json` | OpenAPI 3.1 discovery document for x402 registries (x402scan): paid routes carry `x-payment-info`, free routes `security: []` |
+| `GET` | `/discovery/resources` | Facilitator discovery list in the legacy x402 v1 shape (`{ x402Version: 1, items, pagination }`) that `useFacilitator().list()` reads. Forwarded from `DISCOVERY_SOURCE_URL`, cached per page for 5 minutes, last good page served if the source fails, `503` with `Retry-After` when there is none |
 | `GET` | `/` | Service metadata |
 
 `/verify` and `/settle` are rate limited per client IP and capped at 64 KB per request body. The client IP is the `X-Forwarded-For` entry written by the outermost trusted proxy (`TRUSTED_PROXY_HOPS`), so a client cannot dodge the limit by sending its own header.
@@ -78,7 +79,7 @@ The container is stateless and listens on `PORT`, so it runs as-is on Cloud Run,
 
 ## Registry listing
 
-- **x402scan** reads `/openapi.json` first, then probes each paid route for its `402`. It only indexes **Base and Solana**, so a route offering only Arbitrum is rejected at registration. With `ENABLE_BASE=true` (and the signer funded with ETH on Base), the demo route also accepts USDC on Base after USDs, which makes it listable. `tests/unit/discovery.test.ts` checks the document against x402scan's rules and that the runtime `402` matches it.
+- **x402scan** reads `/openapi.json` first, then probes each paid route for its `402`. It only indexes **Base and Solana**, so a route offering only Arbitrum is rejected at registration. With `ENABLE_BASE=true` (and the signer funded with ETH on Base), the demo route also accepts USDC on Base after USDs, which makes it listable. `tests/unit/discovery.test.ts` checks the document against x402scan's rules and that the runtime `402` matches it. x402scan also syncs `GET /discovery/resources` from every facilitator listed with a `discoveryConfig`, which keeps the chat.sperax.io catalog and its prices current without re-registering the origin. Only the Base accepts appear in that list, because the legacy v1 network enum has no Arbitrum.
 - To register or refresh the listing: `REGISTRAR_PRIVATE_KEY=0x... pnpm register:x402scan https://x402.sperax.io`. It signs in with Sign-In-With-X (no funds move) and prints x402scan's per-route results.
 - **agentic.market** is fed by Coinbase's Bazaar, which catalogs a route only after a paid call settles through the CDP facilitator. The demo route already declares the Bazaar discovery extension; listing it there needs a route whose seller settles through CDP.
 
@@ -150,6 +151,7 @@ The buyer example spends real USDs on Arbitrum One.
 | `MAX_SPONSORED_GAS_WEI` | `100000000000000` | Most ETH sent to one buyer to cover their approve. Only `approve(Permit2, ...)` on a Permit2 asset is ever funded |
 | `MIN_GAS_BALANCE_WEI` | `200000000000000` | `/ready` reports degraded below this signer balance |
 | `STATS_RPC_URL` | `https://arb1.arbitrum.io/rpc` | Arbitrum RPC the `/stats` settlement index reads logs from. Separate from `ARBITRUM_RPC_URL` because keyed providers cap `eth_getLogs` ranges |
+| `DISCOVERY_SOURCE_URL` | `https://chat.sperax.io/api/x402-discovery/resources` | Seller catalog `GET /discovery/resources` forwards. Only `limit` and `offset` are passed on. Empty turns the route off |
 | `CONFIRMATION_TIMEOUT_MS` | `60000` | Receipt wait before settlement is reported as pending |
 | `PORT` / `HOST` | `3402` / `0.0.0.0` | Listen address |
 | `CORS_ORIGINS` | `*` | Comma-separated allowed origins |
