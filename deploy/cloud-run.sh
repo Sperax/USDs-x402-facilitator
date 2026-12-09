@@ -25,7 +25,9 @@ PROJECT="${PROJECT:-aerial-vehicle-466722-p5}"
 REGION="${REGION:-us-central1}"
 SERVICE="${SERVICE:-sperax-x402-facilitator}"
 IMAGE="${IMAGE:-us-central1-docker.pkg.dev/$PROJECT/containers/sperax-x402-facilitator}"
-RUNTIME_SA="${RUNTIME_SA:-three-ws@$PROJECT.iam.gserviceaccount.com}"
+# A dedicated runtime account: it can read only the three secrets below, and no
+# other service in the project can read them.
+RUNTIME_SA="${RUNTIME_SA:-sperax-x402-facilitator@$PROJECT.iam.gserviceaccount.com}"
 KEY_SECRET="${KEY_SECRET:-sperax-x402-facilitator-key-20261121}"
 ARBITRUM_RPC_SECRET="${ARBITRUM_RPC_SECRET:-sperax-facilitator-arbitrum-rpc-url}"
 BASE_RPC_SECRET="${BASE_RPC_SECRET:-sperax-facilitator-base-rpc-url}"
