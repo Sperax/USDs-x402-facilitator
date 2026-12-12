@@ -18,7 +18,7 @@ importers:
     dependencies:
       '@hono/node-server':
         specifier: ^2.1.3
-        version: 2.1.11(hono@4.13.23)
+        version: 2.1.11(hono@4.13.24)
       '@x402/core':
         specifier: ~2.33.0
         version: 2.33.0
@@ -29,8 +29,8 @@ importers:
         specifier: ~2.33.0
         version: 2.33.0(typescript@7.0.2)
       hono:
-        specifier: ^4.13.16
-        version: 4.13.23
+        specifier: ^4.13.24
+        version: 4.13.24
       viem:
         specifier: ^2.58.8
         version: 2.58.8(typescript@7.0.2)(zod@4.6.7)
@@ -46,7 +46,7 @@ importers:
         version: 2.33.0
       '@x402/hono':
         specifier: ~2.33.0
-        version: 2.33.0(hono@4.13.23)(typescript@7.0.2)
+        version: 2.33.0(hono@4.13.24)(typescript@7.0.2)
       tsup:
         specifier: ^8.3.0
         version: 8.5.1(postcss@8.5.34)(tsx@4.23.15)(typescript@7.0.2)
@@ -810,8 +810,8 @@ packages:
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
     os: [darwin]
 
-  hono@4.13.23:
-    resolution: {integrity: sha512-OS90dj7dcsftEEWCOef8jRbnHE5lbrOq0hNRqjSyPsOnaGZvvfof1KS05hQNb4kUOCfDq1mG3PmHoX37DMnHQg==}
+  hono@4.13.24:
+    resolution: {integrity: sha512-p981GJXImXdtToFBi2P9SiopUeDDqGiFYj/J29F0bNw9QiiTS/pyU5MwA2VhJCOdg0BD9rCamVrxVSv23PxPeg==}
     engines: {node: '>=16.9.0'}
 
   isows@1.0.7:
@@ -1297,9 +1297,9 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@hono/node-server@2.1.11(hono@4.13.23)':
+  '@hono/node-server@2.1.11(hono@4.13.24)':
     dependencies:
-      hono: 4.13.23
+      hono: 4.13.24
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
@@ -1604,11 +1604,11 @@ snapshots:
     dependencies:
       '@x402/core': 2.33.0
 
-  '@x402/hono@2.33.0(hono@4.13.23)(typescript@7.0.2)':
+  '@x402/hono@2.33.0(hono@4.13.24)(typescript@7.0.2)':
     dependencies:
       '@x402/core': 2.33.0
       '@x402/extensions': 2.33.0(typescript@7.0.2)
-      hono: 4.13.23
+      hono: 4.13.24
     transitivePeerDependencies:
       - bufferutil
       - ethers
@@ -1717,7 +1717,7 @@ snapshots:
   fsevents@2.3.3:
     optional: true
 
-  hono@4.13.23: {}
+  hono@4.13.24: {}
 
   isows@1.0.7(ws@8.23.1):
     dependencies:
