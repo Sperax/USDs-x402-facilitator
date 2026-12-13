@@ -19,7 +19,8 @@ How the production facilitator at https://x402.sperax.io is deployed, what it is
 
 - **Google Cloud Run** service `sperax-x402-facilitator`, project `aerial-vehicle-466722-p5`, region `us-central1`.
 - One instance (`min-instances 1`, `max-instances 1`). Pending settlements are tracked in memory and a single signer keeps nonces sequential; raise the instance count only after moving the pending-settlement store to shared storage.
-- Image: `us-central1-docker.pkg.dev/aerial-vehicle-466722-p5/containers/sperax-x402-facilitator:<git short sha>`, built on Cloud Build by [`deploy/cloud-run.sh`](../deploy/cloud-run.sh) with the build service account `three-ws-build@`, running as `three-ws@`.
+- Image: `us-central1-docker.pkg.dev/aerial-vehicle-466722-p5/containers/sperax-x402-facilitator:<git short sha>`, built on Cloud Build by [`deploy/cloud-run.sh`](../deploy/cloud-run.sh) with the build service account `three-ws-build@`, running as the dedicated service account `sperax-x402-facilitator@`.
+- The runtime account has no project-level roles. It holds `secretAccessor` on exactly the three secrets below, and it is the only principal that does, so no other service in the project can read the signer key.
 - Secrets are **never** in env files or the image. Cloud Run reads them from Secret Manager at revision start:
 
   | Env var | Secret | Holds |
@@ -103,6 +104,7 @@ Logs are one JSON object per line: `verify`, `settle` (with transaction hash), `
 
 | Date | Change |
 |---|---|
+| 2026-12-09 | Runtime moved from the shared `three-ws@` account to the dedicated `sperax-x402-facilitator@` (revision `sperax-x402-facilitator-00024-vwh`); `three-ws@` lost read access to every facilitator secret, including the two retired keys. Signer unchanged. |
 | 2026-11-21 | Signer rotated to `0x402BB1A2B614E4FBa1a19b270fb8183FA7E18402` (secret `sperax-x402-facilitator-key-20261121`) after the previous key was exposed in a local transcript. The previous signers `0x4028…3402` (`sperax-x402-facilitator-key-402`) and `0x42FfaFb149655407AAFD63628275fce64232EE21` (`sperax-x402-facilitator-key`) were swept to dust, and their secret versions are disabled. Settlement through the new signer was verified on mainnet on both chains. |
 
-To rotate: generate the key offline and add it to a new dated secret without printing it. Grant `three-ws@` `secretAccessor`, fund the address with ETH on both chains, and deploy with `KEY_SECRET=<new secret>`. Confirm `/ready` and one paid call on each chain. Then sweep the old address and disable the old secret's versions (`gcloud secrets versions disable`). Update `KEY_SECRET`'s default in `deploy/cloud-run.sh` and this document. x402scan counts a facilitator's settlements by signer address, so add the new address (lowercase, with its first settlement date) to `packages/external/facilitators/src/facilitators/sperax.ts` in Merit-Systems/x402scan, the entry proposed in Merit-Systems/x402scan#1379.
+To rotate: generate the key offline and add it to a new dated secret without printing it. Grant `sperax-x402-facilitator@` (and no other account) `secretAccessor` on it, fund the address with ETH on both chains, and deploy with `KEY_SECRET=<new secret>`. Confirm `/ready` and one paid call on each chain. Then sweep the old address and disable the old secret's versions (`gcloud secrets versions disable`). Update `KEY_SECRET`'s default in `deploy/cloud-run.sh` and this document. x402scan counts a facilitator's settlements by signer address, so add the new address (lowercase, with its first settlement date) to `packages/external/facilitators/src/facilitators/sperax.ts` in Merit-Systems/x402scan, the entry proposed in Merit-Systems/x402scan#1379.
