@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+title: "Sperax USDs x402 facilitator"
+message: "If you use this software, please cite it as below."
+type: software
+authors:
+  - name: "Sperax"
+    website: "https://sperax.io"
+  - name: "nirholas"
+    website: "https://github.com/nirholas"
+repository-code: "https://github.com/Sperax/USDs-x402-facilitator"
+url: "https://x402.sperax.io"
+license: Apache-2.0
+abstract: "An x402 v2 facilitator that verifies and settles Sperax USDs (Permit2, with sponsored approval) and USDC (EIP-3009) payments on Arbitrum One and Base, so any HTTP API or AI agent can get paid in a yield-bearing stablecoin."
+keywords:
+  - x402
+  - USDs
+  - Sperax
+  - Arbitrum
+  - Base
+  - Permit2
+  - EIP-3009
+  - agentic payments
+version: 2.0.0

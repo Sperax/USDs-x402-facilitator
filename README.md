@@ -69,6 +69,7 @@ The container is stateless and listens on `PORT`, so it runs as-is on Cloud Run,
 | `GET` | `/demo/usds-snapshot` | Paid demo route (when `DEMO_PAY_TO` is set): a live USDs supply snapshot for `DEMO_PRICE` USDs |
 | `GET` | `/openapi.json` | OpenAPI 3.1 discovery document for x402 registries (x402scan): paid routes carry `x-payment-info`, free routes `security: []` |
 | `GET` | `/discovery/resources` | Facilitator discovery list in the legacy x402 v1 shape (`{ x402Version: 1, items, pagination }`) that `useFacilitator().list()` reads. Forwarded from `DISCOVERY_SOURCE_URL`, cached per page for 5 minutes, last good page served if the source fails, `503` with `Retry-After` when there is none |
+| `GET` | `/llms.txt` | Plain-text summary for AI agents and LLM crawlers (also at `/.well-known/llms.txt`); `/robots.txt` keeps crawlers off `/verify` and `/settle` |
 | `GET` | `/` | Service metadata |
 
 `/verify` and `/settle` are rate limited per client IP and capped at 64 KB per request body. The client IP is the `X-Forwarded-For` entry written by the outermost trusted proxy (`TRUSTED_PROXY_HOPS`), so a client cannot dodge the limit by sending its own header.
@@ -163,6 +164,14 @@ The buyer example spends real USDs on Arbitrum One.
 | `STATS_FROM_BLOCK` | `506000000` | First Arbitrum One block `/stats` scans |
 | `PUBLIC_URL` | derived from the request | Base URL shown on the demo page and in `/openapi.json` `servers` |
 | `CONTACT_EMAIL` | unset | Published as `info.contact.email` in `/openapi.json`; registries use it to verify origin ownership |
+
+## For AI agents
+
+- [`llms.txt`](llms.txt): what this service does, its endpoints and assets, in one page (served live at `/llms.txt`)
+- [`AGENTS.md`](AGENTS.md): code map and rules for coding agents (`CLAUDE.md` imports it)
+- [`skills/usds-x402/SKILL.md`](skills/usds-x402/SKILL.md): a skill for selling or paying an API in USDs over x402, also linked from `.claude/skills` and `.agents/skills`
+
+Security reports: [SECURITY.md](SECURITY.md). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Tests
 

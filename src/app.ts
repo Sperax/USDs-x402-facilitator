@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { ARBITRUM_ONE, PAYMENT_ASSETS, requirementsExtra } from './assets.js';
 import type { FacilitatorConfig } from './config.js';
 import type { FacilitatorRuntime } from './facilitator.js';
+import { mountAgentDiscovery } from './agent-discovery.js';
 import { mountDemo } from './demo.js';
 import { mountDiscovery } from './discovery-resources.js';
 import { clientAddress } from './forwarded.js';
@@ -83,11 +84,13 @@ export function createApp(runtime: FacilitatorRuntime, config: FacilitatorConfig
       x402Version: 2,
       signer: runtime.address,
       networks: runtime.networks,
-      endpoints: ['GET /supported', 'GET /assets', 'POST /verify', 'POST /settle', 'GET /health', 'GET /ready', 'GET /stats', 'GET /demo', 'GET /openapi.json', ...(config.discoverySourceUrl ? ['GET /discovery/resources'] : [])],
+      endpoints: ['GET /supported', 'GET /assets', 'POST /verify', 'POST /settle', 'GET /health', 'GET /ready', 'GET /stats', 'GET /demo', 'GET /openapi.json', 'GET /llms.txt', ...(config.discoverySourceUrl ? ['GET /discovery/resources'] : [])],
     }),
   );
 
   app.get('/health', (c) => c.json({ status: 'ok' }));
+
+  mountAgentDiscovery(app);
 
   app.get('/ready', async (c) => {
     const checks = await Promise.all(
