@@ -44,7 +44,11 @@ function buildNetworkSigner(config: FacilitatorConfig, network: string, rpcUrls:
   const account = privateKeyToAccount(config.privateKey, { nonceManager });
   const transports = rpcUrls.map((url) => http(url, { retryCount: 2, timeout: 20_000 }));
   const transport = transports.length === 1 ? transports[0] : fallback(transports, { retryCount: 1 });
-  const publicClient = createPublicClient({ chain, transport }) as PublicClient;
+  const publicClient = createPublicClient({
+    chain,
+    transport,
+    pollingInterval: config.rpcPollingIntervalMs,
+  }) as PublicClient;
   const walletClient = createWalletClient({ account, chain, transport });
 
   const signer = toFacilitatorEvmSigner(

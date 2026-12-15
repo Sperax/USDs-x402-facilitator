@@ -4,16 +4,16 @@ The facilitator runs on Cloudflare Workers as two separate Workers, which can li
 
 | Worker | Config | Account | Holds a key | Plan |
 |---|---|---|---|---|
-| `sperax-x402-facilitator` | `wrangler.jsonc` | The one with the `sperax.io` zone | Yes, the signer | Workers Paid |
+| `sperax-x402-facilitator` | `wrangler.jsonc` | The one with the `sperax.io` zone | Yes, the signer | Workers Free is enough to start |
 | `sperax-x402-stats` | `wrangler.stats.jsonc` | Any | No | Workers Free is enough |
 
 **Facilitator.** `worker/facilitator.ts` runs the same app as the Node server inside one Durable Object. Cloudflare guarantees a single live instance, which the signer's nonces, the approval locks and the pending settlements need.
 
 **Stats.** `worker/stats.ts` does the heavy part: it scans Arbitrum One for every USDs payment settled over x402. It runs every 5 minutes, makes at most about 45 RPC calls per run and saves its progress, so it resumes after a restart. The facilitator reads it through `STATS_SOURCE_URL` and serves the result at `/stats`. If the stats Worker is down, payments are unaffected.
 
-## Why the facilitator needs Workers Paid
+## Fitting Workers Free
 
-Workers Free allows 50 outgoing requests per invocation. A repeat USDs payment takes about 10 RPC calls to verify and settle. A buyer's first payment takes about 29 when every transaction confirms at once, and each wait for a receipt adds more. Passing 50 would stop a settlement after its transaction was sent.
+Workers Free allows 50 outgoing requests per invocation. Measured on a fork with 1-second blocks, settling a buyer's first USDs payment takes 33 RPC calls and a repeat payment 12; `/verify` takes 2. `CONFIRMATION_TIMEOUT_MS` and `RPC_POLLING_INTERVAL_MS` in `wrangler.jsonc` keep receipt polling inside that limit. Move to Workers Paid if logs show "Too many subrequests", or before raising either setting.
 
 ## Deploy the stats Worker
 
@@ -26,7 +26,7 @@ Set `STATS_SOURCE_URL` in `wrangler.jsonc` to its URL plus `/stats`. The first f
 
 ## Deploy the facilitator
 
-1. Fund the signer address with ETH on Arbitrum One and Base.
+1. Fund the signer address with ETH on Arbitrum One. Base is off (`ENABLE_BASE`) until the signer holds ETH there too. The signer can be the same wallet as the payee, as long as nothing else sends transactions from it.
 2. Create an API token in the account that holds `sperax.io`, from the "Edit Cloudflare Workers" template, limited to that account and the `sperax.io` zone.
 3. Deploy to the Worker's `workers.dev` address. Nothing public changes yet:
 
@@ -36,14 +36,14 @@ Set `STATS_SOURCE_URL` in `wrangler.jsonc` to its URL plus `/stats`. The first f
    pnpm wrangler secret put FACILITATOR_PRIVATE_KEY            # paste at the prompt
    ```
 
-4. Check `/ready` (200, both networks `ok`) and `/supported` on the `workers.dev` address.
+4. Check `/ready` (200) and `/supported` on the `workers.dev` address.
 5. Put it on the domain. In Cloudflare DNS, delete the `x402` CNAME that points at `ghs.googlehosted.com`. Then add this to `wrangler.jsonc` and deploy again; Cloudflare creates the DNS record and the certificate:
 
    ```jsonc
    "routes": [{ "pattern": "x402.sperax.io", "custom_domain": true }]
    ```
 
-6. Make one small paid call on each network, then add the new signer address to the x402scan registry entry (see "Key rotation history" in [OPERATIONS.md](OPERATIONS.md)).
+6. Make one small paid call, then add the new signer address to the x402scan registry entry (see "Key rotation history" in [OPERATIONS.md](OPERATIONS.md)).
 
 To roll back a bad deploy: `pnpm wrangler rollback`. Logs: `pnpm wrangler tail`.
 

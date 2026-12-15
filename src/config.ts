@@ -27,6 +27,8 @@ const envSchema = z.object({
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(60_000),
   TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).max(10).default(1),
   CONFIRMATION_TIMEOUT_MS: z.coerce.number().int().positive().default(60_000),
+  // How often to poll for a receipt. Unset: viem's default for the chain.
+  RPC_POLLING_INTERVAL_MS: z.coerce.number().int().positive().optional(),
   MIN_GAS_BALANCE_WEI: z.coerce.bigint().nonnegative().default(200_000_000_000_000n),
   MAX_SPONSORED_GAS_WEI: z.coerce.bigint().nonnegative().default(100_000_000_000_000n),
   // Addresses this facilitator refuses to settle to, comma-separated: for example a
@@ -76,6 +78,7 @@ export interface FacilitatorConfig {
   /** Proxies in front of the app that append to X-Forwarded-For (Cloud Run: 1). */
   trustedProxyHops: number;
   confirmationTimeoutMs: number;
+  rpcPollingIntervalMs: number | undefined;
   minGasBalanceWei: bigint;
   /** Upper bound on ETH sent to a buyer to cover their Permit2 approve transaction. */
   maxSponsoredGasWei: bigint;
@@ -124,6 +127,7 @@ export function loadConfig(env: Record<string, unknown> = process.env): Facilita
     rateLimitWindowMs: e.RATE_LIMIT_WINDOW_MS,
     trustedProxyHops: e.TRUSTED_PROXY_HOPS,
     confirmationTimeoutMs: e.CONFIRMATION_TIMEOUT_MS,
+    rpcPollingIntervalMs: e.RPC_POLLING_INTERVAL_MS,
     minGasBalanceWei: e.MIN_GAS_BALANCE_WEI,
     maxSponsoredGasWei: e.MAX_SPONSORED_GAS_WEI,
     blockedPayTo: e.BLOCKED_PAY_TO.map((a) => a.toLowerCase()),

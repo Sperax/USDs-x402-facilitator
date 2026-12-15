@@ -12,7 +12,12 @@
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Facilitator"] }],
   // Required secret, never a var: FACILITATOR_PRIVATE_KEY (wrangler secret put).
   "vars": {
-    "ENABLE_BASE": "true",
+    // Turn on once the signer holds ETH on Base.
+    "ENABLE_BASE": "false",
+    // Keeps a settlement under the 50 outgoing requests Workers Free allows. A payment still
+    // unconfirmed after this comes back as settlement_pending with its hash.
+    "CONFIRMATION_TIMEOUT_MS": "10000",
+    "RPC_POLLING_INTERVAL_MS": "1000",
     // The chains' own public RPCs (arb1.arbitrum.io, mainnet.base.org) rate-limit requests from
     // Cloudflare, so they are left out. A keyed RPC as a secret is better: docs/CLOUDFLARE.md.
     "ARBITRUM_RPC_URL": "https://arbitrum.gateway.tenderly.co,https://arbitrum.drpc.org,https://arbitrum-one-rpc.publicnode.com",
