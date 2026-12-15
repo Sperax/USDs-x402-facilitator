@@ -12,7 +12,9 @@
   "durable_objects": { "bindings": [{ "name": "STATS", "class_name": "StatsIndex" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["StatsIndex"] }],
   "vars": {
-    "STATS_RPC_URL": "https://arb1.arbitrum.io/rpc",
+    // arb1.arbitrum.io rate-limits requests from Cloudflare; Tenderly serves them.
+    "STATS_RPC_URL": "https://arbitrum.gateway.tenderly.co",
+    "STATS_MAX_CHUNK": "50000",
     "STATS_FROM_BLOCK": "506000000"
   }
 }

@@ -19,11 +19,13 @@ interface Env {
   STATS: DurableObjectNamespace<StatsIndex>;
   STATS_RPC_URL: string;
   STATS_FROM_BLOCK: string;
+  STATS_MAX_CHUNK: string;
 }
 
 const STATE_KEY = 'index';
 const MAX_CALLS_PER_RUN = 40;
 const CATCH_UP_DELAY_MS = 15_000;
+const ERROR_RETRY_DELAY_MS = 60_000;
 const log = createLogger('warn', consoleSink);
 
 export class StatsIndex extends DurableObject<Env> {
@@ -35,6 +37,7 @@ export class StatsIndex extends DurableObject<Env> {
     const client = createPublicClient({ chain: arbitrum, transport: http(env.STATS_RPC_URL, { retryCount: 0 }) });
     this.index = new SettlementIndex(client as PublicClient, BigInt(env.STATS_FROM_BLOCK), log, {
       maxCallsPerRefresh: MAX_CALLS_PER_RUN,
+      maxChunk: BigInt(env.STATS_MAX_CHUNK),
       store: {
         load: () => ctx.storage.get<SettlementIndexState>(STATE_KEY),
         save: (state) => ctx.storage.put(STATE_KEY, state),
@@ -47,8 +50,9 @@ export class StatsIndex extends DurableObject<Env> {
     try {
       await this.index.refresh();
     } catch (err) {
-      // The cron trigger retries; progress so far is already saved.
+      // Progress so far is already saved.
       log.warn('stats scan stopped', { error: errorText(err) });
+      await this.ctx.storage.setAlarm(Date.now() + ERROR_RETRY_DELAY_MS);
       return;
     }
     if (!this.index.caughtUp) await this.ctx.storage.setAlarm(Date.now() + CATCH_UP_DELAY_MS);

@@ -56,6 +56,8 @@ export interface SettlementIndexOptions {
   store?: SettlementIndexStore;
   /** Most RPC calls one refresh may make; the next refresh resumes where it stopped. */
   maxCallsPerRefresh?: number;
+  /** Largest block range per eth_getLogs, for RPCs that cap it. */
+  maxChunk?: bigint;
 }
 
 const RECENT_LIMIT = 20;
@@ -87,7 +89,8 @@ export class SettlementIndex implements SettlementStatsSource {
   private volume = 0n;
   private recent: Settlement[] = [];
   private updatedAt: Date | null = null;
-  private chunk = MAX_CHUNK;
+  private readonly maxChunk: bigint;
+  private chunk: bigint;
   private refreshing: Promise<void> | null = null;
   private restored = false;
   private callsLeft = Infinity;
@@ -100,6 +103,8 @@ export class SettlementIndex implements SettlementStatsSource {
     private readonly options: SettlementIndexOptions = {},
   ) {
     this.scannedTo = fromBlock - 1n;
+    this.maxChunk = options.maxChunk ?? MAX_CHUNK;
+    this.chunk = this.maxChunk;
   }
 
   /** Scan any new blocks. Concurrent callers share one in-flight scan. */
@@ -219,7 +224,7 @@ export class SettlementIndex implements SettlementStatsSource {
         await this.ingest(number, block.blockHash, block.transactions);
       }
       this.scannedTo = to;
-      if (this.chunk < MAX_CHUNK) this.chunk = this.chunk * 2n > MAX_CHUNK ? MAX_CHUNK : this.chunk * 2n;
+      if (this.chunk < this.maxChunk) this.chunk = this.chunk * 2n > this.maxChunk ? this.maxChunk : this.chunk * 2n;
     }
     this.updatedAt = new Date();
   }

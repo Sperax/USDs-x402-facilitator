@@ -13,8 +13,10 @@
   // Required secret, never a var: FACILITATOR_PRIVATE_KEY (wrangler secret put).
   "vars": {
     "ENABLE_BASE": "true",
-    "ARBITRUM_RPC_URL": "https://arb1.arbitrum.io/rpc,https://arbitrum-one-rpc.publicnode.com",
-    "BASE_RPC_URL": "https://mainnet.base.org,https://base-rpc.publicnode.com",
+    // The chains' own public RPCs (arb1.arbitrum.io, mainnet.base.org) rate-limit requests from
+    // Cloudflare, so they are left out. A keyed RPC as a secret is better: docs/CLOUDFLARE.md.
+    "ARBITRUM_RPC_URL": "https://arbitrum.gateway.tenderly.co,https://arbitrum.drpc.org,https://arbitrum-one-rpc.publicnode.com",
+    "BASE_RPC_URL": "https://base.gateway.tenderly.co,https://base.drpc.org,https://base-rpc.publicnode.com",
     "PUBLIC_URL": "https://x402.sperax.io",
     "DEMO_PAY_TO": "0x4025c5a0212BBDdd12f822e6D9C27eaDa4cc0402",
     // The previous Sperax payee. Its key is lost, so a payment to it could never be collected.
