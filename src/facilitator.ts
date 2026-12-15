@@ -75,7 +75,7 @@ function buildNetworkSigner(config: FacilitatorConfig, network: string, rpcUrls:
     sendTransactions: async (transactions) => {
       const hashes: `0x${string}`[] = [];
       let settledThroughExistingApproval = false;
-      for (const tx of transactions) {
+      for (const [index, tx] of transactions.entries()) {
         if (typeof tx === 'string') {
           const approval = await inspectApproval(tx, chain.id, config.maxSponsoredGasWei);
           const approvalHash = await approvalLocks.run(approval.payer.toLowerCase(), () => landApproval(tx, approval));
@@ -85,8 +85,11 @@ function buildNetworkSigner(config: FacilitatorConfig, network: string, rpcUrls:
         }
         if (settledThroughExistingApproval) await assertSettleSucceeds(tx);
         const hash = await walletClient.sendTransaction({ to: tx.to, data: tx.data, gas: tx.gas, chain, account });
-        await confirm(hash);
         hashes.push(hash);
+        // The last transaction is the payment, and @x402/evm waits for its receipt. Waiting here
+        // too would turn a timeout into a final failure with no hash, when the payment may still
+        // land; the library reports `settlement_pending` and reconciles a retry against the hash.
+        if (index < transactions.length - 1) await confirm(hash);
       }
       return hashes;
     },

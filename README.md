@@ -60,7 +60,7 @@ The container is stateless and listens on `PORT`, so it runs as-is on Cloud Run,
 |---|---|---|
 | `GET` | `/supported` | x402 v2 supported kinds, extensions, and signer addresses |
 | `POST` | `/verify` | `{ paymentPayload, paymentRequirements }` returns `{ isValid, invalidReason?, payer? }` |
-| `POST` | `/settle` | `{ paymentPayload, paymentRequirements }` returns `{ success, transaction, network, payer?, errorReason? }` |
+| `POST` | `/settle` | `{ paymentPayload, paymentRequirements }` returns `{ success, transaction, network, payer?, errorReason? }`. `errorReason: settlement_pending` means the payment was broadcast but not confirmed: check `transaction` on chain, or send the same payment again, before signing a new one |
 | `GET` | `/assets` | Assets this deployment settles, with the exact `extra` a seller must publish |
 | `GET` | `/health` | Liveness |
 | `GET` | `/ready` | RPC reachability and signer gas balance per network (503 when degraded) |

@@ -39,6 +39,7 @@ import { loadConfig } from '../../src/config.js';
 import { createFacilitator } from '../../src/facilitator.js';
 import { createLogger } from '../../src/logger.js';
 import { anvilBinary, freePort, startAnvilFork, type Anvil } from './anvil.js';
+import { startReceiptProxy, type ReceiptProxy } from './receipt-proxy.js';
 
 const ANVIL = anvilBinary();
 const FORK_URL = process.env.ARBITRUM_FORK_RPC_URL ?? 'https://arb1.arbitrum.io/rpc';
@@ -254,6 +255,76 @@ describe.skipIf(!ANVIL)('USDs x402 payments on an Arbitrum One fork', () => {
     expect(received >= 4n * PRICE_ATOMIC - 4n && received <= 4n * PRICE_ATOMIC).toBe(true);
     // Exactly one approval was mined from the buyer's account.
     expect(await pub.getTransactionCount({ address: buyer.account.address })).toBe(1);
+  });
+
+  describe('when a sponsored first payment is broadcast but not confirmed', () => {
+    let proxy: ReceiptProxy;
+    let server: ServerType;
+    let url: string;
+
+    beforeAll(async () => {
+      proxy = await startReceiptProxy(anvil.url, await freePort());
+      const config = loadConfig({
+        FACILITATOR_PRIVATE_KEY: FACILITATOR_KEY,
+        ARBITRUM_RPC_URL: proxy.url,
+        CONFIRMATION_TIMEOUT_MS: '6000',
+        LOG_LEVEL: 'error',
+      });
+      const log = createLogger('error');
+      const port = await freePort();
+      server = serve({ fetch: createApp(createFacilitator(config, log), config, log).fetch, port, hostname: '127.0.0.1' });
+      url = `http://127.0.0.1:${port}`;
+    });
+
+    afterAll(() => {
+      server?.close();
+      proxy?.close();
+    });
+
+    /** Sign a first payment as a buyer with USDs and no ETH, and return a function that settles it. */
+    async function signFirstPayment() {
+      const buyer = buyerFetch(generatePrivateKey());
+      await fundWithUsds(buyer.account.address, parseUnits('1', 18));
+      const offer = await fetch(`${sellerUrl}/premium`);
+      const required = new x402HTTPClient(buyer.client).getPaymentRequiredResponse((n) => offer.headers.get(n));
+      const paymentPayload = await buyer.client.createPaymentPayload(required);
+      const body = JSON.stringify({ x402Version: 2, paymentPayload, paymentRequirements: paymentPayload.accepted });
+      return async () => {
+        const res = await fetch(`${url}/settle`, { method: 'POST', headers: { 'content-type': 'application/json' }, body });
+        return (await res.json()) as { success: boolean; transaction: string; errorReason?: string };
+      };
+    }
+
+    it('reports settlement_pending with the hash, and a retry of the same payment confirms it without paying twice', async () => {
+      const settle = await signFirstPayment();
+      const payToBefore = await usdsBalance(payTo);
+      const sentBefore = proxy.payments.length;
+
+      proxy.setMode('missing');
+      const pending = await settle();
+      const [hash] = proxy.payments.slice(sentBefore);
+      expect(hash).toBeDefined();
+      expect(pending).toMatchObject({ success: false, errorReason: 'settlement_pending', transaction: hash });
+
+      proxy.setMode('real');
+      expect(await settle()).toMatchObject({ success: true, transaction: hash });
+      expect(proxy.payments.length).toBe(sentBefore + 1);
+      const received = (await usdsBalance(payTo)) - payToBefore;
+      expect(received >= PRICE_ATOMIC - 1n && received <= PRICE_ATOMIC).toBe(true);
+    });
+
+    it('reports a reverted payment as a final failure that carries its hash', async () => {
+      const settle = await signFirstPayment();
+      const sentBefore = proxy.payments.length;
+
+      proxy.setMode('reverted');
+      const failed = await settle();
+      proxy.setMode('real');
+      const [hash] = proxy.payments.slice(sentBefore);
+      expect(failed.success).toBe(false);
+      expect(failed.errorReason).toBe('invalid_exact_evm_transaction_failed');
+      expect(failed.transaction).toBe(hash);
+    });
   });
 
   it('refuses an EIP-2612 permit for USDs before spending gas, and moves no funds', async () => {
