@@ -13,7 +13,7 @@ import { mountDemo } from './demo.js';
 import { mountDiscovery } from './discovery-resources.js';
 import { clientAddress } from './forwarded.js';
 import type { Logger } from './logger.js';
-import { SettlementIndex } from './stats.js';
+import { RemoteStats, SettlementIndex } from './stats.js';
 import { errorText, redactResult } from './redact.js';
 
 const VERSION = '2.0.0';
@@ -178,11 +178,13 @@ export function createApp(runtime: FacilitatorRuntime, config: FacilitatorConfig
     mountDemo(app, {
       facilitator,
       arbitrum,
-      stats: new SettlementIndex(
-        createPublicClient({ chain: arbitrumChain, transport: http(config.statsRpcUrl) }) as PublicClient,
-        config.statsFromBlock,
-        log,
-      ),
+      stats: config.statsSourceUrl
+        ? new RemoteStats(config.statsSourceUrl)
+        : new SettlementIndex(
+            createPublicClient({ chain: arbitrumChain, transport: http(config.statsRpcUrl) }) as PublicClient,
+            config.statsFromBlock,
+            log,
+          ),
       demo: config.demo,
       publicUrl: config.publicUrl,
       networks: runtime.networks,

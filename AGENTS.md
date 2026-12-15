@@ -14,6 +14,7 @@ Guidance for AI coding agents (Claude Code, Codex, Cursor, Gemini, Copilot and o
 - `src/guards.ts`: refuses USDs payments that depend on the broken EIP-2612 permit.
 - `src/app.ts`: HTTP API, rate limiting, body limits. `src/demo.ts`, `src/stats.ts`, `src/openapi.ts`, `src/discovery-resources.ts`, `src/agent-discovery.ts`: public pages and discovery.
 - `src/config.ts`: environment schema (zod). `src/redact.ts`: keeps keys and RPC secrets out of logs and errors.
+- `worker/`: the Cloudflare Workers entry points (`facilitator.ts`, and `stats.ts` for the chain scan). Runbook: `docs/CLOUDFLARE.md`.
 - `tests/unit`: fast tests. `tests/fork`: end-to-end on an Arbitrum One fork (needs Foundry's anvil).
 
 ## Commands
@@ -24,6 +25,7 @@ pnpm test          # unit tests
 pnpm typecheck
 pnpm build         # dist/
 pnpm test:fork     # fork suite; ARBITRUM_FORK_RPC_URL to use your own RPC
+pnpm test:fork:workerd  # the same suite with the facilitator in Cloudflare's runtime
 ```
 
 ## Rules

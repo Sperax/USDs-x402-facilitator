@@ -10,13 +10,20 @@ export interface Logger {
 
 const serialize = (_key: string, value: unknown) => (typeof value === 'bigint' ? value.toString() : value);
 
-/** Structured JSON logs, one line per event, suitable for Cloud Logging and similar sinks. */
-export function createLogger(level: LogLevel): Logger {
+/** Where a finished log line goes. */
+export type LogSink = (line: string, severity: LogLevel) => void;
+
+const stdio: LogSink = (line, severity) => {
+  (severity === 'error' || severity === 'warn' ? process.stderr : process.stdout).write(`${line}\n`);
+};
+
+/** Structured JSON logs, one line per event. Writes to stdout and stderr unless given another sink. */
+export function createLogger(level: LogLevel, sink: LogSink = stdio): Logger {
   const threshold = LEVELS[level];
   const emit = (severity: LogLevel, msg: string, fields?: Record<string, unknown>) => {
     if (LEVELS[severity] < threshold) return;
     const line = JSON.stringify({ severity: severity.toUpperCase(), time: new Date().toISOString(), msg, ...fields }, serialize);
-    (severity === 'error' || severity === 'warn' ? process.stderr : process.stdout).write(`${line}\n`);
+    sink(line, severity);
   };
   return {
     debug: (m, f) => emit('debug', m, f),

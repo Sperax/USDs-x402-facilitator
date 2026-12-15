@@ -11,7 +11,7 @@ import { formatUnits, parseAbi, type PublicClient } from 'viem';
 import { ARBITRUM_ONE, BASE, USDC_ARBITRUM, USDC_BASE, USDS_ARBITRUM, priceIn, usdsPrice } from './assets.js';
 import { renderDemoPage } from './demo-page.js';
 import { SNAPSHOT_OUTPUT_EXAMPLE, SNAPSHOT_OUTPUT_SCHEMA, buildOpenApi } from './openapi.js';
-import type { SettlementIndex } from './stats.js';
+import type { SettlementStatsSource } from './stats.js';
 import { errorText } from './redact.js';
 
 const usdsReadAbi = parseAbi([
@@ -74,7 +74,7 @@ export function mountDemo(
   opts: {
     facilitator: x402Facilitator;
     arbitrum: PublicClient;
-    stats: SettlementIndex;
+    stats: SettlementStatsSource;
     demo: DemoConfig | undefined;
     publicUrl: string | undefined;
     networks: string[];
@@ -107,8 +107,13 @@ export function mountDemo(
       // A header value must be one printable line; RPC errors are multi-line.
       c.header('X-Stats-Stale', (err instanceof Error ? errorText(err) : 'refresh failed').replace(/[^\x20-\x7e]+/g, ' ').trim().slice(0, 120) || 'refresh failed');
     }
+    const snapshot = stats.snapshot();
+    if (!snapshot) {
+      c.header('Retry-After', '60');
+      return c.json({ error: 'stats_unavailable' }, 503);
+    }
     c.header('Cache-Control', 'public, max-age=30');
-    return c.json(stats.snapshot());
+    return c.json(snapshot);
   });
 
   app.get('/demo', (c) =>

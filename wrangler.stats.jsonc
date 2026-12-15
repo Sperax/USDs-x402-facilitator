@@ -1,0 +1,18 @@
+{
+  // The settlement index: no keys, all the chain scanning. Fits the Workers Free plan.
+  //   pnpm deploy:cloudflare-stats
+  // Runbook: docs/CLOUDFLARE.md
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sperax-x402-stats",
+  "main": "worker/stats.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "durable_objects": { "bindings": [{ "name": "STATS", "class_name": "StatsIndex" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["StatsIndex"] }],
+  "vars": {
+    "STATS_RPC_URL": "https://arb1.arbitrum.io/rpc",
+    "STATS_FROM_BLOCK": "506000000"
+  }
+}

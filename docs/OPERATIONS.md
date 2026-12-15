@@ -2,6 +2,8 @@
 
 How the production facilitator at https://x402.sperax.io is deployed, what it is connected to, and how to run it. Facts are as of 2026-11-22.
 
+> **Moving off Google Cloud (2026-12-15).** The Google Cloud billing account closed on 2026-12-10, so the Cloud Run service below is down and the signer key in Secret Manager is out of reach. The replacement runs on Cloudflare: [CLOUDFLARE.md](CLOUDFLARE.md). It needs a new signer, and the demo payee is now `0x4025c5a0212BBDdd12f822e6D9C27eaDa4cc0402`. The rest of this page describes the Cloud Run deployment.
+
 ## At a glance
 
 | | |

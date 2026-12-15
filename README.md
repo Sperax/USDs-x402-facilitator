@@ -54,6 +54,8 @@ docker run -p 3402:3402 --env-file .env sperax-x402-facilitator
 
 The container is stateless and listens on `PORT`, so it runs as-is on Cloud Run, Fly, Railway, or any container host. The signer wallet pays settlement gas and sponsored approvals: keep it funded and watch `/ready`.
 
+To run it on Cloudflare Workers instead, see [docs/CLOUDFLARE.md](docs/CLOUDFLARE.md).
+
 ## HTTP API
 
 | Method | Path | Purpose |

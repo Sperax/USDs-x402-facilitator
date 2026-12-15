@@ -1,0 +1,26 @@
+{
+  // The facilitator. Deploy to the Cloudflare account that holds the sperax.io zone:
+  //   pnpm deploy:cloudflare
+  // Runbook: docs/CLOUDFLARE.md
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sperax-x402-facilitator",
+  "main": "worker/facilitator.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "durable_objects": { "bindings": [{ "name": "FACILITATOR", "class_name": "Facilitator" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Facilitator"] }],
+  // Required secret, never a var: FACILITATOR_PRIVATE_KEY (wrangler secret put).
+  "vars": {
+    "ENABLE_BASE": "true",
+    "ARBITRUM_RPC_URL": "https://arb1.arbitrum.io/rpc,https://arbitrum-one-rpc.publicnode.com",
+    "BASE_RPC_URL": "https://mainnet.base.org,https://base-rpc.publicnode.com",
+    "PUBLIC_URL": "https://x402.sperax.io",
+    "DEMO_PAY_TO": "0x4025c5a0212BBDdd12f822e6D9C27eaDa4cc0402",
+    // The previous Sperax payee. Its key is lost, so a payment to it could never be collected.
+    "BLOCKED_PAY_TO": "0x40252CFDF8B20Ed757D61ff157719F33Ec332402",
+    // Off until chat.sperax.io stops listing the lost payee in its catalog.
+    "DISCOVERY_SOURCE_URL": "",
+    "STATS_SOURCE_URL": "https://sperax-x402-stats.nirholas-api.workers.dev/stats"
+  }
+}

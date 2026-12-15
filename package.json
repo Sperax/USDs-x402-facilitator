@@ -18,9 +18,12 @@
     "dev": "tsx watch src/index.ts",
     "start": "node dist/index.js",
     "build": "tsup src/index.ts src/assets.ts --format esm --clean && tsc -p tsconfig.json --emitDeclarationOnly",
-    "typecheck": "tsc --noEmit -p tsconfig.tests.json",
+    "typecheck": "tsc --noEmit -p tsconfig.tests.json && tsc --noEmit -p tsconfig.worker.json",
     "test": "vitest run tests/unit",
     "test:fork": "vitest run tests/fork",
+    "test:fork:workerd": "FACILITATOR_RUNTIME=workerd vitest run tests/fork",
+    "deploy:cloudflare": "wrangler deploy",
+    "deploy:cloudflare-stats": "wrangler deploy -c wrangler.stats.jsonc",
     "example:seller": "tsx examples/seller.ts",
     "example:buyer": "tsx examples/buyer.ts",
     "register:x402scan": "tsx scripts/register-x402scan.ts"
@@ -35,13 +38,15 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261211.1",
     "@types/node": "^26.6.11",
     "@x402/fetch": "~2.33.0",
     "@x402/hono": "~2.33.0",
     "tsup": "^9.0.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.173.1"
   },
   "engines": {
     "node": ">=20"

@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "noEmit": true,
+    "declaration": false,
+    "declarationMap": false,
+    "types": ["node", "@cloudflare/workers-types"]
+  },
+  "include": ["worker/**/*.ts"],
+  "exclude": ["node_modules", "dist"]
+}

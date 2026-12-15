@@ -29,6 +29,13 @@ const envSchema = z.object({
   CONFIRMATION_TIMEOUT_MS: z.coerce.number().int().positive().default(60_000),
   MIN_GAS_BALANCE_WEI: z.coerce.bigint().nonnegative().default(200_000_000_000_000n),
   MAX_SPONSORED_GAS_WEI: z.coerce.bigint().nonnegative().default(100_000_000_000_000n),
+  // Addresses this facilitator refuses to settle to, comma-separated: for example a
+  // payee whose key is lost, where a settled payment could never be collected.
+  BLOCKED_PAY_TO: z
+    .string()
+    .default('')
+    .transform((v) => v.split(',').map((a) => a.trim()).filter(Boolean))
+    .pipe(z.array(z.string().regex(/^0x[0-9a-fA-F]{40}$/, 'BLOCKED_PAY_TO must list 0x-prefixed addresses'))),
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
   PUBLIC_URL: z.string().url().optional(),
   CONTACT_EMAIL: z.string().email().optional(),
@@ -42,6 +49,9 @@ const envSchema = z.object({
   // providers (Alchemy free tier) cap eth_getLogs ranges far below that, so the index
   // reads from its own endpoint, public by default, while settlement keeps ARBITRUM_RPC_URL.
   STATS_RPC_URL: z.string().url().default('https://arb1.arbitrum.io/rpc'),
+  // A deployed stats service (worker/stats.ts) to read GET /stats from. Unset: this
+  // process scans the chain itself.
+  STATS_SOURCE_URL: z.union([z.literal(''), z.string().url()]).optional(),
   // Where GET /discovery/resources is forwarded from: a seller's v1 discovery list.
   // Empty turns the route off.
   DISCOVERY_SOURCE_URL: z
@@ -69,6 +79,8 @@ export interface FacilitatorConfig {
   minGasBalanceWei: bigint;
   /** Upper bound on ETH sent to a buyer to cover their Permit2 approve transaction. */
   maxSponsoredGasWei: bigint;
+  /** Lowercase payTo addresses that are never verified or settled. */
+  blockedPayTo: string[];
   logLevel: 'debug' | 'info' | 'warn' | 'error';
   /** Public base URL used in the demo page; derived from the request when unset. */
   publicUrl: string | undefined;
@@ -80,12 +92,14 @@ export interface FacilitatorConfig {
   statsFromBlock: bigint;
   /** Arbitrum RPC the settlement index reads logs from (separate from settlement). */
   statsRpcUrl: string;
+  /** Stats service GET /stats reads from; undefined when this process scans the chain. */
+  statsSourceUrl: string | undefined;
   /** Source of GET /discovery/resources; undefined when the route is off. */
   discoverySourceUrl: string | undefined;
 }
 
 /** Parse and validate configuration. Arbitrum is on by default, Base is opt-in. */
-export function loadConfig(env: NodeJS.ProcessEnv = process.env): FacilitatorConfig {
+export function loadConfig(env: Record<string, unknown> = process.env): FacilitatorConfig {
   const parsed = envSchema.safeParse(env);
   if (!parsed.success) {
     const issues = parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ');
@@ -112,11 +126,13 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): FacilitatorCon
     confirmationTimeoutMs: e.CONFIRMATION_TIMEOUT_MS,
     minGasBalanceWei: e.MIN_GAS_BALANCE_WEI,
     maxSponsoredGasWei: e.MAX_SPONSORED_GAS_WEI,
+    blockedPayTo: e.BLOCKED_PAY_TO.map((a) => a.toLowerCase()),
     logLevel: e.LOG_LEVEL,
     publicUrl: e.PUBLIC_URL,
     demo: e.DEMO_PAY_TO ? { payTo: e.DEMO_PAY_TO as `0x${string}`, price: e.DEMO_PRICE } : undefined,
     statsFromBlock: e.STATS_FROM_BLOCK,
     statsRpcUrl: e.STATS_RPC_URL,
+    statsSourceUrl: e.STATS_SOURCE_URL || undefined,
     contactEmail: e.CONTACT_EMAIL,
     discoverySourceUrl: e.DISCOVERY_SOURCE_URL || undefined,
   };

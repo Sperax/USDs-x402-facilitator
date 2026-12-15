@@ -19,7 +19,7 @@ import { nonceManager, privateKeyToAccount } from 'viem/accounts';
 import { arbitrum, base } from 'viem/chains';
 import { ARBITRUM_ONE, BASE } from './assets.js';
 import type { FacilitatorConfig } from './config.js';
-import { checkBrokenPermitSponsoring } from './guards.js';
+import { checkBlockedPayTo, checkBrokenPermitSponsoring } from './guards.js';
 import { KeyedLock } from './keyed-lock.js';
 import type { Logger } from './logger.js';
 import { inspectApproval, isNonceAlreadyUsedError, planApprovalGas, type ApprovalInspection } from './sponsor.js';
@@ -256,7 +256,9 @@ export function createFacilitator(config: FacilitatorConfig, log: Logger): Facil
     );
 
   const guard = async ({ paymentPayload, requirements }: Parameters<Parameters<x402Facilitator['onBeforeVerify']>[0]>[0]) => {
-    const reason = await checkBrokenPermitSponsoring(paymentPayload, requirements, (n) => publicClients.get(n));
+    const reason =
+      checkBlockedPayTo(requirements, config.blockedPayTo) ??
+      (await checkBrokenPermitSponsoring(paymentPayload, requirements, (n) => publicClients.get(n)));
     if (reason) {
       log.warn('payment rejected before chain interaction', { network: requirements.network, asset: requirements.asset, reason });
       return { abort: true as const, reason };

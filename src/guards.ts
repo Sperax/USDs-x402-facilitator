@@ -52,3 +52,14 @@ export async function checkBrokenPermitSponsoring(
     `erc20ApprovalGasSponsoring extension by omitting extra.name and extra.version.`
   );
 }
+
+export const BLOCKED_PAY_TO_REASON = 'pay_to_blocked';
+
+/**
+ * Refuse a payment to an address on the operator's blocklist, such as a payee
+ * whose key is lost. Returns the abort reason, or undefined when it may proceed.
+ */
+export function checkBlockedPayTo(requirements: Pick<PaymentRequirements, 'payTo'>, blocked: readonly string[]): string | undefined {
+  if (!blocked.includes(requirements.payTo.toLowerCase())) return undefined;
+  return `${BLOCKED_PAY_TO_REASON}: this facilitator does not settle to ${requirements.payTo}. No funds were moved.`;
+}

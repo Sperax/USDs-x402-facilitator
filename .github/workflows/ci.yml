@@ -34,6 +34,9 @@ jobs:
       - name: Arbitrum fork end-to-end
         run: pnpm test:fork
 
+      - name: Arbitrum fork end-to-end on Cloudflare's runtime
+        run: pnpm test:fork:workerd
+
       - name: Audit
         run: pnpm audit --audit-level=high
         continue-on-error: true

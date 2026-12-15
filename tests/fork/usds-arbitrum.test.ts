@@ -5,7 +5,8 @@
  * x402ExactPermit2Proxy contracts.
  *
  * Run with `pnpm test:fork`. Needs anvil (Foundry). ARBITRUM_FORK_RPC_URL
- * overrides the public RPC used as the fork source.
+ * overrides the public RPC used as the fork source. FACILITATOR_RUNTIME=workerd
+ * runs the facilitator in Cloudflare's runtime (worker/facilitator.ts) instead of Node.
  */
 import { serve, type ServerType } from '@hono/node-server';
 import { x402Client, x402HTTPClient } from '@x402/core/client';
@@ -40,6 +41,7 @@ import { createFacilitator } from '../../src/facilitator.js';
 import { createLogger } from '../../src/logger.js';
 import { anvilBinary, freePort, startAnvilFork, type Anvil } from './anvil.js';
 import { startReceiptProxy, type ReceiptProxy } from './receipt-proxy.js';
+import { startWorker, type WorkerProcess } from './workerd.js';
 
 const ANVIL = anvilBinary();
 const FORK_URL = process.env.ARBITRUM_FORK_RPC_URL ?? 'https://arb1.arbitrum.io/rpc';
@@ -74,11 +76,13 @@ const usdsPermitAbi = [
 describe.skipIf(!ANVIL)('USDs x402 payments on an Arbitrum One fork', () => {
   let anvil: Anvil;
   let pub: PublicClient;
-  let facilitatorServer: ServerType;
+  let facilitatorServer: ServerType | undefined;
+  let facilitatorWorker: WorkerProcess | undefined;
   let sellerServer: ServerType;
   let sellerUrl: string;
   let facilitatorUrl: string;
   const payTo = privateKeyToAccount(generatePrivateKey()).address;
+  const blockedPayTo = privateKeyToAccount(generatePrivateKey()).address;
 
   const usdsBalance = (address: `0x${string}`) =>
     pub.readContract({ address: USDS, abi: erc20Abi, functionName: 'balanceOf', args: [address] });
@@ -114,7 +118,7 @@ describe.skipIf(!ANVIL)('USDs x402 payments on an Arbitrum One fork', () => {
     pub = createPublicClient({ chain: arbitrum, transport: http(anvil.url) }) as PublicClient;
 
     const forkHead = await pub.getBlockNumber();
-    const config = loadConfig({
+    const env = {
       FACILITATOR_PRIVATE_KEY: FACILITATOR_KEY,
       ARBITRUM_RPC_URL: anvil.url,
       LOG_LEVEL: 'warn',
@@ -122,12 +126,23 @@ describe.skipIf(!ANVIL)('USDs x402 payments on an Arbitrum One fork', () => {
       DEMO_PRICE: '0.001',
       STATS_FROM_BLOCK: forkHead.toString(),
       STATS_RPC_URL: anvil.url,
-    });
-    const log = createLogger('warn');
-    const facilitatorApp = createApp(createFacilitator(config, log), config, log);
+      BLOCKED_PAY_TO: blockedPayTo,
+    };
     const facilitatorPort = await freePort();
-    facilitatorServer = serve({ fetch: facilitatorApp.fetch, port: facilitatorPort, hostname: '127.0.0.1' });
     facilitatorUrl = `http://127.0.0.1:${facilitatorPort}`;
+    if (process.env.FACILITATOR_RUNTIME === 'workerd') {
+      facilitatorWorker = await startWorker(facilitatorPort, {
+        ...env,
+        ENABLE_BASE: 'false',
+        PUBLIC_URL: facilitatorUrl,
+        STATS_SOURCE_URL: '',
+      });
+    } else {
+      const config = loadConfig(env);
+      const log = createLogger('warn');
+      const facilitatorApp = createApp(createFacilitator(config, log), config, log);
+      facilitatorServer = serve({ fetch: facilitatorApp.fetch, port: facilitatorPort, hostname: '127.0.0.1' });
+    }
 
     const resourceServer = new x402ResourceServer(
       new HTTPFacilitatorClient({ url: `http://127.0.0.1:${facilitatorPort}` }),
@@ -139,6 +154,10 @@ describe.skipIf(!ANVIL)('USDs x402 payments on an Arbitrum One fork', () => {
         {
           'GET /premium': {
             accepts: { scheme: 'exact', network: ARBITRUM_ONE, payTo, price: usdsPrice(PRICE) },
+            extensions: { ...declareErc20ApprovalGasSponsoringExtension() },
+          },
+          'GET /premium-to-blocked': {
+            accepts: { scheme: 'exact', network: ARBITRUM_ONE, payTo: blockedPayTo, price: usdsPrice(PRICE) },
             extensions: { ...declareErc20ApprovalGasSponsoringExtension() },
           },
           'GET /premium-via-permit': {
@@ -159,6 +178,7 @@ describe.skipIf(!ANVIL)('USDs x402 payments on an Arbitrum One fork', () => {
     );
     seller.get('/premium', (c) => c.json({ data: 'paid content' }));
     seller.get('/premium-via-permit', (c) => c.json({ data: 'paid content' }));
+    seller.get('/premium-to-blocked', (c) => c.json({ data: 'paid content' }));
     const sellerPort = await freePort();
     sellerServer = serve({ fetch: seller.fetch, port: sellerPort, hostname: '127.0.0.1' });
     sellerUrl = `http://127.0.0.1:${sellerPort}`;
@@ -167,6 +187,7 @@ describe.skipIf(!ANVIL)('USDs x402 payments on an Arbitrum One fork', () => {
   afterAll(() => {
     sellerServer?.close();
     facilitatorServer?.close();
+    facilitatorWorker?.stop();
     anvil?.stop();
   });
 
@@ -339,6 +360,19 @@ describe.skipIf(!ANVIL)('USDs x402 payments on an Arbitrum One fork', () => {
     const detail = header ? Buffer.from(header, 'base64').toString() : '';
     expect(`${body} ${detail}`).toContain('eip2612_permit_nonfunctional');
     expect(await usdsBalance(buyer.account.address)).toBe(buyerBefore);
+  });
+
+  it('refuses a payment to a blocked payTo, and moves no funds', async () => {
+    const buyer = buyerFetch(generatePrivateKey());
+    await fundWithUsds(buyer.account.address, parseUnits('1', 18));
+    const buyerBefore = await usdsBalance(buyer.account.address);
+
+    const res = await buyer.fetch(`${sellerUrl}/premium-to-blocked`);
+    expect(res.status).toBe(402);
+    expect(await usdsBalance(buyer.account.address)).toBe(buyerBefore);
+    expect(await usdsBalance(blockedPayTo)).toBe(0n);
+    // Refused before the facilitator sponsored anything.
+    expect(await pub.getBalance({ address: buyer.account.address })).toBe(0n);
   });
 
   it('sells the live USDs snapshot on the demo route and indexes every settlement', async () => {

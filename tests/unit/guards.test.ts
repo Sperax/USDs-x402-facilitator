@@ -1,7 +1,7 @@
 import type { PaymentPayload, PaymentRequirements } from '@x402/core/types';
 import { describe, expect, it } from 'vitest';
 import { USDC_ARBITRUM, USDS_ARBITRUM } from '../../src/assets.js';
-import { BROKEN_PERMIT_REASON, checkBrokenPermitSponsoring } from '../../src/guards.js';
+import { BLOCKED_PAY_TO_REASON, BROKEN_PERMIT_REASON, checkBlockedPayTo, checkBrokenPermitSponsoring } from '../../src/guards.js';
 
 const payer = '0x1111111111111111111111111111111111111111';
 
@@ -62,5 +62,20 @@ describe('checkBrokenPermitSponsoring', () => {
       allowanceOf(0n),
     );
     expect(reason).toBeUndefined();
+  });
+});
+
+describe('checkBlockedPayTo', () => {
+  const blocked = ['0x40252cfdf8b20ed757d61ff157719f33ec332402'];
+
+  it('refuses a blocked address whatever its letter case', () => {
+    expect(checkBlockedPayTo({ payTo: '0x40252CFDF8B20Ed757D61ff157719F33Ec332402' }, blocked)).toMatch(
+      new RegExp(`^${BLOCKED_PAY_TO_REASON}`),
+    );
+  });
+
+  it('allows every other address, and everything when the list is empty', () => {
+    expect(checkBlockedPayTo({ payTo: '0x4025c5a0212BBDdd12f822e6D9C27eaDa4cc0402' }, blocked)).toBeUndefined();
+    expect(checkBlockedPayTo({ payTo: blocked[0] }, [])).toBeUndefined();
   });
 });
