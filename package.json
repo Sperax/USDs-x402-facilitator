@@ -23,6 +23,7 @@
     "test:fork": "vitest run tests/fork",
     "test:fork:workerd": "FACILITATOR_RUNTIME=workerd vitest run tests/fork",
     "deploy:cloudflare": "wrangler deploy",
+    "deploy:cloudflare-pages": "cd worker && wrangler pages deploy --branch main --commit-dirty=true",
     "deploy:cloudflare-stats": "wrangler deploy -c wrangler.stats.jsonc",
     "example:seller": "tsx examples/seller.ts",
     "example:buyer": "tsx examples/buyer.ts",

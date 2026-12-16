@@ -1,0 +1,7 @@
+{
+  // Pages project that serves x402.sperax.io. Deploy: pnpm deploy:cloudflare-pages
+  "name": "sperax-x402",
+  "pages_build_output_dir": "pages",
+  "compatibility_date": "2026-12-01",
+  "services": [{ "binding": "FACILITATOR_WORKER", "service": "sperax-x402-facilitator" }]
+}
