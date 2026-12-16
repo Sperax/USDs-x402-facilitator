@@ -1,5 +1,5 @@
 import { x402ExactPermit2ProxyAddress } from '@x402/evm';
-import { decodeEventLog, erc20Abi, formatUnits, getAddress, type Log, type PublicClient } from 'viem';
+import { erc20Abi, formatUnits, getAbiItem, getAddress, type PublicClient } from 'viem';
 import { USDS_ARBITRUM } from './assets.js';
 import type { Logger } from './logger.js';
 import { errorText } from './redact.js';
@@ -62,22 +62,20 @@ export interface SettlementIndexOptions {
 
 const RECENT_LIMIT = 20;
 const MAX_CHUNK = 200_000n;
-const MIN_CHUNK = 1_000n;
+const MIN_CHUNK = 50n;
 /**
  * Blocks to stay behind the head. Public RPCs are load-balanced: the head can
  * come from one node and getLogs land on another a block or two behind, which
  * rejects a toBlock it has not seen ("Missing or invalid parameters").
  */
 const HEAD_LAG = 5n;
-const TRANSFER_READ_ATTEMPTS = 4;
-const TRANSFER_RETRY_DELAY_MS = 250;
+const USDS_TRANSFER = getAbiItem({ abi: erc20Abi, name: 'Transfer' });
 
 /**
  * Every USDs payment settled over x402, read straight from Arbitrum One.
  *
- * The x402 Permit2 proxy emits a data-less `Settled` event per payment, so the
- * index finds those transactions and reads the USDs `Transfer` inside each
- * one. That covers payments settled by any facilitator, not just this one,
+ * The x402 Permit2 proxy emits a data-less `Settled` event per payment, so a USDs
+ * `Transfer` in a transaction with such an event is a payment. That covers payments settled by any facilitator, not just this one,
  * and needs no database: state rebuilds from the chain after a restart, or
  * resumes from an optional store.
  */
@@ -182,23 +180,23 @@ export class SettlementIndex implements SettlementStatsSource {
   /**
    * Scan forward in adaptive chunks. A failure shrinks the chunk; successes grow
    * it back, so one transient error (a rate-limited response, a lagging node)
-   * cannot leave a fresh instance crawling 20M blocks 1k at a time. Progress is
-   * kept: when even the smallest chunk fails, the scan stops where it got to and
-   * the error is reported, and the next refresh resumes from there. Running out
-   * of the call budget also stops the scan, at the last block fully read.
+   * cannot leave a fresh instance crawling 20M blocks a few at a time. Progress
+   * is kept: when even the smallest chunk fails, the scan stops where it got to
+   * and the error is reported, and the next refresh resumes from there. No block
+   * is ever skipped. Running out of the call budget also stops the scan.
    */
   private async scan() {
     this.callsLeft -= 1;
     const latest = await this.client.getBlockNumber();
     const head = latest > HEAD_LAG ? latest - HEAD_LAG : latest;
     this.headAtRefresh = head;
-    while (this.scannedTo < head && this.callsLeft > 0) {
+    // Reading one chunk takes up to two calls.
+    while (this.scannedTo < head && this.callsLeft >= 2) {
       const from = this.scannedTo + 1n;
       const to = from + this.chunk - 1n > head ? head : from + this.chunk - 1n;
-      let logs: Log[];
-      this.callsLeft -= 1;
+      let settlements: Settlement[];
       try {
-        logs = await this.client.getLogs({ address: x402ExactPermit2ProxyAddress, fromBlock: from, toBlock: to });
+        settlements = await this.readSettlements(from, to);
       } catch (err) {
         if (this.chunk <= MIN_CHUNK) {
           this.updatedAt = new Date();
@@ -208,89 +206,66 @@ export class SettlementIndex implements SettlementStatsSource {
         if (this.chunk < MIN_CHUNK) this.chunk = MIN_CHUNK;
         continue;
       }
-      const blocks = new Map<bigint, { blockHash: `0x${string}`; transactions: Set<`0x${string}`> }>();
-      for (const l of logs) {
-        if (!l.transactionHash || !l.blockHash || l.blockNumber == null) continue;
-        const block = blocks.get(l.blockNumber) ?? { blockHash: l.blockHash, transactions: new Set() };
-        block.transactions.add(l.transactionHash);
-        blocks.set(l.blockNumber, block);
-      }
-      for (const [number, block] of [...blocks].sort(([a], [b]) => (a < b ? -1 : 1))) {
-        if (this.callsLeft <= 0) {
-          this.scannedTo = number - 1n;
-          this.updatedAt = new Date();
-          return;
-        }
-        await this.ingest(number, block.blockHash, block.transactions);
-      }
+      for (const settlement of settlements) this.record(settlement);
       this.scannedTo = to;
       if (this.chunk < this.maxChunk) this.chunk = this.chunk * 2n > this.maxChunk ? this.maxChunk : this.chunk * 2n;
     }
     this.updatedAt = new Date();
   }
 
-  /** A skipped block is never read again, so a passing RPC error gets a few tries first. */
-  private async readTransfers(blockHash: `0x${string}`): Promise<Log[]> {
-    for (let attempt = 1; ; attempt++) {
-      this.callsLeft -= 1;
-      try {
-        return await this.client.getLogs({ address: getAddress(USDS_ARBITRUM.address), blockHash });
-      } catch (err) {
-        if (attempt === TRANSFER_READ_ATTEMPTS) throw err;
-        await new Promise((resolve) => setTimeout(resolve, TRANSFER_RETRY_DELAY_MS * attempt));
-      }
+  /**
+   * The USDs payments settled through the x402 proxy in a block range: USDs
+   * transfers whose transaction also emitted a proxy event.
+   *
+   * Transfers are read first because there are few. The proxy serves every token,
+   * and other tokens' payments can exceed an RPC's result cap within a few hundred
+   * blocks, so its events are only read between the first and last USDs transfer.
+   * Receipts are not used: arb1.arbitrum.io cannot decode some legacy stored
+   * receipts (it fails on the very first USDs x402 settlement, 0x4b95dec2...d3f2).
+   * An event implies the transaction succeeded, since reverted ones emit no logs.
+   */
+  private async readSettlements(from: bigint, to: bigint): Promise<Settlement[]> {
+    this.callsLeft -= 1;
+    const transfers = await this.client.getLogs({
+      address: getAddress(USDS_ARBITRUM.address),
+      event: USDS_TRANSFER,
+      strict: true,
+      fromBlock: from,
+      toBlock: to,
+    });
+    if (transfers.length === 0) return [];
+    transfers.sort((a, b) => Number(a.blockNumber - b.blockNumber) || a.logIndex - b.logIndex);
+
+    this.callsLeft -= 1;
+    const proxyEvents = await this.client.getLogs({
+      address: x402ExactPermit2ProxyAddress,
+      fromBlock: transfers[0].blockNumber,
+      toBlock: transfers[transfers.length - 1].blockNumber,
+    });
+    const settled = new Set(proxyEvents.map((event) => event.transactionHash));
+
+    const settlements = new Map<string, Settlement>();
+    for (const { transactionHash, blockNumber, args } of transfers) {
+      if (!settled.has(transactionHash) || settlements.has(transactionHash)) continue;
+      settlements.set(transactionHash, {
+        transaction: transactionHash,
+        block: blockNumber.toString(),
+        payer: args.from,
+        payTo: args.to,
+        amount: args.value.toString(),
+        amountFormatted: formatUnits(args.value, USDS_ARBITRUM.decimals),
+      });
     }
+    return [...settlements.values()];
   }
 
-  /**
-   * Record one block's settlements from its USDs Transfer logs, matched by
-   * transaction hash. Receipts are not used: arb1.arbitrum.io cannot decode some
-   * legacy stored receipts (it fails on the very first USDs x402 settlement,
-   * 0x4b95dec2...d3f2), which used to stop the whole index at that block. A
-   * block whose transfers still cannot be read after retries is logged and skipped, so one bad
-   * transaction never blocks the scan. A Settled log implies the transaction
-   * succeeded, since reverted transactions emit no logs.
-   */
-  private async ingest(blockNumber: bigint, blockHash: `0x${string}`, transactions: Set<`0x${string}`>) {
-    let entries: Log[];
-    try {
-      entries = await this.readTransfers(blockHash);
-    } catch (err) {
-      for (const transaction of transactions) {
-        this.log.warn('could not read usds transfers for settlement, skipping', { transaction, error: errorText(err) });
-      }
-      return;
-    }
-    const recorded = new Set<string>();
-    for (const entry of entries) {
-      const hash = entry.transactionHash;
-      if (!hash || !transactions.has(hash) || recorded.has(hash)) continue;
-      let decoded;
-      try {
-        decoded = decodeEventLog({ abi: erc20Abi, data: entry.data, topics: entry.topics });
-      } catch {
-        continue;
-      }
-      if (decoded.eventName !== 'Transfer') continue;
-      const { from, to, value } = decoded.args;
-      recorded.add(hash);
-      this.settlements += 1;
-      this.payers.add(from);
-      this.payees.add(to);
-      this.volume += value;
-      this.recent = [
-        {
-          transaction: hash,
-          block: blockNumber.toString(),
-          payer: from,
-          payTo: to,
-          amount: value.toString(),
-          amountFormatted: formatUnits(value, USDS_ARBITRUM.decimals),
-        },
-        ...this.recent,
-      ].slice(0, RECENT_LIMIT);
-      this.log.info('indexed usds x402 settlement', { transaction: hash, amount: value });
-    }
+  private record(settlement: Settlement) {
+    this.settlements += 1;
+    this.payers.add(settlement.payer);
+    this.payees.add(settlement.payTo);
+    this.volume += BigInt(settlement.amount);
+    this.recent = [settlement, ...this.recent].slice(0, RECENT_LIMIT);
+    this.log.info('indexed usds x402 settlement', { transaction: settlement.transaction, amount: settlement.amount });
   }
 }
 

@@ -22,7 +22,8 @@ interface Env {
   STATS_MAX_CHUNK: string;
 }
 
-const STATE_KEY = 'index';
+// Change the key to rescan from STATS_FROM_BLOCK, for example after a change to what counts.
+const STATE_KEY = 'index-v2';
 const MAX_CALLS_PER_RUN = 40;
 const CATCH_UP_DELAY_MS = 15_000;
 const ERROR_RETRY_DELAY_MS = 60_000;

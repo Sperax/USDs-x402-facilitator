@@ -77,13 +77,12 @@ describe('GET /stats when the scan fails', () => {
   });
 });
 
-import { encodeAbiParameters, encodeEventTopics, erc20Abi } from 'viem';
 import { USDS_ARBITRUM } from '../../src/assets.js';
 
 const PAYER = '0x1111111111111111111111111111111111111111';
 const PAYEE = '0x2222222222222222222222222222222222222222';
 const TX = `0x${'ab'.repeat(32)}` as const;
-const BLOCK_HASH = `0x${'cd'.repeat(32)}` as const;
+const OTHER_TX = `0x${'cd'.repeat(32)}` as const;
 
 function settlementChain({ transfersFail }: { transfersFail: boolean }) {
   const head = FROM + 300_000n;
@@ -93,14 +92,17 @@ function settlementChain({ transfersFail }: { transfersFail: boolean }) {
     getLogs: async (args: { address: string; fromBlock?: bigint; toBlock?: bigint; blockHash?: string }) => {
       if (args.address.toLowerCase() === usds) {
         if (transfersFail) throw new Error('failed to decode receipt at block 506338243');
-        return [{
-          address: USDS_ARBITRUM.address, transactionHash: TX, blockHash: BLOCK_HASH, blockNumber: FROM + 10n,
-          topics: encodeEventTopics({ abi: erc20Abi, eventName: 'Transfer', args: { from: PAYER, to: PAYEE } }),
-          data: encodeAbiParameters([{ type: 'uint256' }], [10n ** 15n]),
-        }];
+        const inChunk = args.fromBlock! <= FROM + 10n && FROM + 10n <= args.toBlock!;
+        if (!inChunk) return [];
+        const transfer = { blockNumber: FROM + 10n, args: { from: PAYER, to: PAYEE, value: 10n ** 15n } };
+        // The second transfer is an ordinary one: its transaction has no proxy event.
+        return [
+          { ...transfer, transactionHash: TX, logIndex: 0 },
+          { ...transfer, transactionHash: OTHER_TX, logIndex: 1 },
+        ];
       }
       const inRange = args.fromBlock! <= FROM + 10n && FROM + 10n <= args.toBlock!;
-      return inRange ? [{ transactionHash: TX, blockHash: BLOCK_HASH, blockNumber: FROM + 10n, topics: [], data: '0x' }] : [];
+      return inRange ? [{ transactionHash: TX, blockNumber: FROM + 10n }] : [];
     },
     getTransactionReceipt: async () => {
       throw new Error('receipts must not be needed');
@@ -121,11 +123,40 @@ describe('settlement index without receipts', () => {
     expect(BigInt(s.scannedToBlock)).toBe(head - 5n);
   });
 
-  it('skips a settlement whose transfers cannot be read and keeps scanning', async () => {
-    const { client, head } = settlementChain({ transfersFail: true });
+  it('stops at a range it cannot read instead of skipping its payments, and recovers', async () => {
+    const broken = settlementChain({ transfersFail: true });
+    const working = settlementChain({ transfersFail: false });
+    let client = broken.client;
+    const index = new SettlementIndex(
+      { getBlockNumber: () => client.getBlockNumber(), getLogs: (a: never) => client.getLogs(a) } as unknown as PublicClient,
+      FROM,
+      log,
+    );
+    await expect(index.refresh()).rejects.toThrow();
+    expect(BigInt(index.snapshot().scannedToBlock)).toBe(FROM - 1n);
+    client = working.client;
+    await index.refresh();
+    expect(index.snapshot().settlements).toBe(1);
+  });
+
+  it('reads proxy events in smaller ranges when other tokens exceed the result cap', async () => {
+    const at = FROM + 40_000n;
+    const client = {
+      getBlockNumber: async () => FROM + 100_000n,
+      getLogs: async ({ address, fromBlock, toBlock }: { address: string; fromBlock: bigint; toBlock: bigint }) => {
+        if (address.toLowerCase() !== USDS_ARBITRUM.address.toLowerCase()) {
+          if (toBlock - fromBlock > 400n) throw new Error('Query returned more than 20000 results');
+          return [{ transactionHash: TX }, { transactionHash: OTHER_TX }];
+        }
+        return [at, at + 900n]
+          .filter((b) => fromBlock <= b && b <= toBlock)
+          .map((blockNumber) => ({
+            blockNumber, logIndex: 0, transactionHash: blockNumber === at ? TX : OTHER_TX, args: { from: PAYER, to: PAYEE, value: 1n },
+          }));
+      },
+    } as unknown as PublicClient;
     const index = new SettlementIndex(client, FROM, log);
     await index.refresh();
-    expect(index.snapshot().settlements).toBe(0);
-    expect(BigInt(index.snapshot().scannedToBlock)).toBe(head - 5n);
+    expect(index.snapshot()).toMatchObject({ settlements: 2, scannedToBlock: (FROM + 99_995n).toString() });
   });
 });
