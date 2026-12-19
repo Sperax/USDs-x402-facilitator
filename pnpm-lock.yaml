@@ -17,54 +17,54 @@ importers:
   .:
     dependencies:
       '@hono/node-server':
-        specifier: ^2.1.3
-        version: 2.1.11(hono@4.13.24)
+        specifier: ^2.1.13
+        version: 2.1.13(hono@4.13.24)
       '@x402/core':
-        specifier: ~2.33.0
-        version: 2.33.0
+        specifier: ~2.34.0
+        version: 2.34.0
       '@x402/evm':
-        specifier: ~2.33.0
-        version: 2.33.0(typescript@7.0.2)
+        specifier: ~2.34.0
+        version: 2.34.0(typescript@7.0.2)
       '@x402/extensions':
-        specifier: ~2.33.0
-        version: 2.33.0(typescript@7.0.2)
+        specifier: ~2.34.0
+        version: 2.34.0(typescript@7.0.2)
       hono:
         specifier: ^4.13.24
         version: 4.13.24
       viem:
-        specifier: ^2.58.10
-        version: 2.58.10(typescript@7.0.2)(zod@4.6.7)
+        specifier: ^2.58.13
+        version: 2.58.13(typescript@7.0.2)(zod@4.6.7)
       zod:
         specifier: '>=4.6.6'
         version: 4.6.7
     devDependencies:
       '@cloudflare/workers-types':
-        specifier: ^5.20261211.1
-        version: 5.20261211.1
+        specifier: ^5.20261214.1
+        version: 5.20261214.1
       '@types/node':
-        specifier: ^26.6.11
-        version: 26.6.11
+        specifier: ^26.6.12
+        version: 26.6.12
       '@x402/fetch':
-        specifier: ~2.33.0
-        version: 2.33.0
+        specifier: ~2.34.0
+        version: 2.34.0
       '@x402/hono':
-        specifier: ~2.33.0
-        version: 2.33.0(hono@4.13.24)(typescript@7.0.2)
+        specifier: ~2.34.0
+        version: 2.34.0(hono@4.13.24)(typescript@7.0.2)
       tsup:
         specifier: ^9.0.0
-        version: 9.0.0(postcss@8.5.34)(tsx@4.23.15)(typescript@7.0.2)
+        version: 9.0.0(postcss@8.5.34)(tsx@4.23.16)(typescript@7.0.2)
       tsx:
-        specifier: ^4.23.15
-        version: 4.23.15
+        specifier: ^4.23.16
+        version: 4.23.16
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15))
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.1(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))
       wrangler:
         specifier: ^4.173.1
-        version: 4.173.1(@types/node@26.6.11)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15)))
+        version: 4.173.1(@types/node@26.6.12)(vitest@5.1.2(@types/node@26.6.12)(vite@8.4.1(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)))
 
 packages:
 
@@ -117,8 +117,8 @@ packages:
   '@cloudflare/workers-types@5.20261208.1':
     resolution: {integrity: sha512-ydbxtJZ76JPAYAOsziih9KRqm3V+e7/qdKwPu7hl3yaEbINqwM+QzdzT9Y1o5hhEgUEZANtF2BjCYrFJCZt38w==}
 
-  '@cloudflare/workers-types@5.20261211.1':
-    resolution: {integrity: sha512-YRLqA8XVBT78i2GjU6A0Tl+crHfwMegzNRkszSapYAXMQx54xREyFUQ6dmMAqn+KYgOHoCX5nRa1JO8VbLbp7A==}
+  '@cloudflare/workers-types@5.20261214.1':
+    resolution: {integrity: sha512-31ZwUWHenjsDI5VVOqv3BGbgHbxw6GKOLrE9udoIhUAIOFbC9dbnt+zFc+nqtDGWd7hDV8xGu0ZJTCc05GEpSA==}
 
   '@cloudflare/workers-utils@0.64.0':
     resolution: {integrity: sha512-zTdNDrMpMIjDNU1dAT82/oiPbzdZEQLCQ4cW2FahzfPu0TeyjDRvbfk633MCqcu4W+LOAMYixLQv6fzbEzQJAg==}
@@ -292,8 +292,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@hono/node-server@2.1.11':
-    resolution: {integrity: sha512-KzKz9vl4vvr1vgLHamj+g5uonbrj5NwAdO3yzOS6cd2HjALVeOgTgeZOyAzNxejbkfOOPIcvuf/Tg8l1pEFLog==}
+  '@hono/node-server@2.1.13':
+    resolution: {integrity: sha512-/GunSCimhJKMmv3jREzs5qk1DlWxjETtyxlqsQBSEsG7LUUeVpD2VEwrDsCqU4jdedRodnhJpOHW/64iugnQiw==}
     engines: {node: '>=20'}
     peerDependencies:
       hono: ^4 || ^5.0.0-0
@@ -498,6 +498,9 @@ packages:
   '@noble/hashes@1.8.0':
     resolution: {integrity: sha512-jCs9ldd7NwzpgXDIf6P3+NrHh9/sD6CQdxHyjQI+h/6rDNo88ypBxxz45UDuZHz9r3tNz7N/VInSVoVdtXEI4A==}
     engines: {node: ^14.21.3 || >=16}
+
+  '@noble/post-quantum@0.4.1':
+    resolution: {integrity: sha512-TRXjvnY9jAFNWbxOx+pKt21BNsCEWKFjMbIKwdx9CQXBudDanpY20EfOcooV7DIsRS/+Mf8D8utpUPjfGrQ8fA==}
 
   '@oxc-project/types@0.160.0':
     resolution: {integrity: sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA==}
@@ -944,8 +947,8 @@ packages:
   '@types/node@18.19.130':
     resolution: {integrity: sha512-GRaXQx6jGfL8sKfaIDD6OupbIHBr9jv7Jnaml9tB7l4v068PAOXqfcujMMo5PhbIs6ggR1XODELqahT2R8v0fg==}
 
-  '@types/node@26.6.11':
-    resolution: {integrity: sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ==}
+  '@types/node@26.6.12':
+    resolution: {integrity: sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg==}
 
   '@types/ws@8.5.10':
     resolution: {integrity: sha512-vmQSUcfalpIq0R9q7uTo2lXs6eGIpt9wtnLdMv9LVpIjCA/+ufZRozlVoVelIYixx1ugCBKDhn89vnsEGOCx9A==}
@@ -1090,22 +1093,22 @@ packages:
   '@vitest/spy@5.1.2':
     resolution: {integrity: sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA==}
 
-  '@x402/core@2.33.0':
-    resolution: {integrity: sha512-F25PMAxQjcxvqg9ZqpQlyevOhvY2nRRkXBaRIP02wnG2fmVKjEMjChW3t22QBom8HmLolUJf3JfKNW+BmjPqHA==}
+  '@x402/core@2.34.0':
+    resolution: {integrity: sha512-4cOv3NfmNOpiLVMY5H8EYPFOI6OXKds0DMZNlJX5jKkkO+352EoZjyUhsxMqTE0zXa5AQsFhby/a37o5gFJbtg==}
 
-  '@x402/evm@2.33.0':
-    resolution: {integrity: sha512-za5gmNht9+ku4rbH1ikWzsPVSyzptJuUFULsDd3rpIpYFl+tD1nmEgRV5jxJYbTxd32aSPXm6yeV+Kzp6h9AiA==}
+  '@x402/evm@2.34.0':
+    resolution: {integrity: sha512-yzwV+88/pi1TLRkB9uzqaj3RFBwgbGbAxg3Eqe1tv13UBC9/c7qBcDQ5vX8XmyL22qhmtqrvgLiuzXgb4hEJ7w==}
 
-  '@x402/extensions@2.33.0':
-    resolution: {integrity: sha512-8zpSf5ooIgUdGrS2IwmNnUS6LY/L5zqkMlu3bDwbCsTPHKFPVPs1P6S6YJEZ8KFAENVL7EBOCBEXhGhCicyKOg==}
+  '@x402/extensions@2.34.0':
+    resolution: {integrity: sha512-pNRYp9BYZtYblXpFKPRdk3K4zV3joNT/4wI2XVSvJsa+eVv9TXtMw7+WwK6Pk1IeqYx10QqxHn41B3xfu72Czg==}
 
-  '@x402/fetch@2.33.0':
-    resolution: {integrity: sha512-jnV0ZE8gQ7/0u6Se2EM7nszVJp0aeL1WwCLOWp/8vAglXLPyPMXJfV/xVaNbBfEiFCMKKW/85TQaKB7z7aPIUA==}
+  '@x402/fetch@2.34.0':
+    resolution: {integrity: sha512-K1aChKjKssj8Zhv3LqH7sER2BiYScHecd3qrSROEO5bXBWPO1566vGc585n6Q+G/nvXhuqI2GgVkAuA3onhUkQ==}
 
-  '@x402/hono@2.33.0':
-    resolution: {integrity: sha512-HKNOxBAgwPyrKd9DI+Rs3JOREs9gp50ECNFmYrpLyNhP8qAvdu6M8QYPJrVu/b8Uwjvl4WVXaBkbzs9XypPAOA==}
+  '@x402/hono@2.34.0':
+    resolution: {integrity: sha512-XwWB37MFEy1darVsaTNe/mXmKHFJKOv9sLxlVCpN00NoLTh7/EzPFN+hQGNsThRZWZDhmomWWpdIRCTK1gUYAg==}
     peerDependencies:
-      '@x402/paywall': ^2.33.0
+      '@x402/paywall': ^2.34.0
       hono: '>=4.13.7 <5.0.0'
     peerDependenciesMeta:
       '@x402/paywall':
@@ -1500,11 +1503,14 @@ packages:
     resolution: {integrity: sha512-5vvB5+W7ePv+p3uqxi+RcW1XAzLW0/hxt3/4X4Lc4qHudzOhmBiBwOY6DRob4WnanAEGvNcLjF+KNOufrUoEQw==}
     engines: {node: '>=12.20.0'}
 
-  ox@0.14.67:
-    resolution: {integrity: sha512-6v6UlwgsmiyTujZp0aVDuN8uIBAtl/QZadBADFRZ2zp1+CM9TqDzd+rPKJ5PYvWPlCvz8JvoO9dTr42+1PhBhA==}
+  ox@0.16.4:
+    resolution: {integrity: sha512-zqQ1ZM3uAe5oJwvkc14e+0++HU4gZwc2svTEqsHxVuBSlF9PQBVc6dIvukac0CaeB7SPaOwjDtmMAO5igq8gPw==}
     peerDependencies:
+      fastslhdsa: ^0.1.0
       typescript: '>=5.4.0'
     peerDependenciesMeta:
+      fastslhdsa:
+        optional: true
       typescript:
         optional: true
 
@@ -1658,8 +1664,8 @@ packages:
       typescript:
         optional: true
 
-  tsx@4.23.15:
-    resolution: {integrity: sha512-Yiex1Ovn8z2xPpOWckIiysV1SSyRMY9BkLF++q0yKiDxCqRhosKfMg3janKkiLBwZ5c/YryloKwGZcrEmtwxKw==}
+  tsx@4.23.16:
+    resolution: {integrity: sha512-AdAQF29QXfohymtFo7DAJVTfkiWrfPNVxlfs0vrS9Sly/FZfPBJRG308k51LNHY6lxPCdjIlxKwCGVY2kyqmKA==}
     engines: {node: '>=18.0.0'}
     hasBin: true
 
@@ -1687,8 +1693,8 @@ packages:
   unenv@2.0.0-rc.24:
     resolution: {integrity: sha512-i7qRCmY42zmCwnYlh9H2SvLEypEFGye5iRmEMKjcGi7zk9UquigRjFtTLz0TYqr0ZGLZhaMHl/foy1bZR+Cwlw==}
 
-  viem@2.58.10:
-    resolution: {integrity: sha512-/jbUhu/aKTMT7E//ooGfW1UH2kcGgs42INvx1+HhsY4DHeGFiom/NU5rI/Fzl01GsMuLaMc/TflEX425AGxe4A==}
+  viem@2.58.13:
+    resolution: {integrity: sha512-EyAq2yJNBdXH7pi3kmpzwEq0cAScNbAj65YqAfF9/8YvckDroqVAaYJQw411mYIiMq37Eo6YMIE2PEW2M4iqHA==}
     peerDependencies:
       mppx: '>=0.17.0'
       typescript: '>=5.0.4'
@@ -1857,16 +1863,16 @@ snapshots:
 
   '@cloudflare/workers-types@5.20261208.1': {}
 
-  '@cloudflare/workers-types@5.20261211.1': {}
+  '@cloudflare/workers-types@5.20261214.1': {}
 
-  '@cloudflare/workers-utils@0.64.0(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15)))':
+  '@cloudflare/workers-utils@0.64.0(vitest@5.1.2(@types/node@26.6.12)(vite@8.4.1(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)))':
     dependencies:
       '@cspotcode/source-map-support': 0.8.1
       chalk: 5.3.0
       dotenv: 16.3.1
       undici: 8.13.1
     optionalDependencies:
-      vitest: 5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15))
+      vitest: 5.1.2(@types/node@26.6.12)(vite@8.4.1(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))
 
   '@cspotcode/source-map-support@0.8.1':
     dependencies:
@@ -1955,7 +1961,7 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@hono/node-server@2.1.11(hono@4.13.24)':
+  '@hono/node-server@2.1.13(hono@4.13.24)':
     dependencies:
       hono: 4.13.24
 
@@ -2098,6 +2104,10 @@ snapshots:
       '@noble/hashes': 1.8.0
 
   '@noble/hashes@1.8.0': {}
+
+  '@noble/post-quantum@0.4.1':
+    dependencies:
+      '@noble/hashes': 1.8.0
 
   '@oxc-project/types@0.160.0': {}
 
@@ -2336,11 +2346,11 @@ snapshots:
       '@noble/hashes': 1.8.0
       apg-js: 4.4.0
 
-  '@signinwithethereum/siwe@4.2.1(viem@2.58.10(typescript@7.0.2)(zod@4.6.7))':
+  '@signinwithethereum/siwe@4.2.1(viem@2.58.13(typescript@7.0.2)(zod@4.6.7))':
     dependencies:
       '@signinwithethereum/siwe-parser': 4.2.1
     optionalDependencies:
-      viem: 2.58.10(typescript@7.0.2)(zod@4.6.7)
+      viem: 2.58.13(typescript@7.0.2)(zod@4.6.7)
 
   '@sindresorhus/is@7.2.0': {}
 
@@ -2359,20 +2369,20 @@ snapshots:
 
   '@types/node-fetch@2.6.13':
     dependencies:
-      '@types/node': 26.6.11
+      '@types/node': 26.6.12
       form-data: 4.0.7
 
   '@types/node@18.19.130':
     dependencies:
       undici-types: 5.26.5
 
-  '@types/node@26.6.11':
+  '@types/node@26.6.12':
     dependencies:
       undici-types: 8.9.0
 
   '@types/ws@8.5.10':
     dependencies:
-      '@types/node': 26.6.11
+      '@types/node': 26.6.12
 
   '@types/yargs-parser@21.0.3': {}
 
@@ -2440,62 +2450,65 @@ snapshots:
   '@typescript/typescript-win32-x64@7.0.2':
     optional: true
 
-  '@vitest/mocker@5.1.2(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15))':
+  '@vitest/mocker@5.1.2(vite@8.4.1(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
       estree-walker: 3.0.3
       magic-string: 1.4.5
     optionalDependencies:
-      vite: 8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15)
+      vite: 8.4.1(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)
 
   '@vitest/spy@5.1.2': {}
 
-  '@x402/core@2.33.0':
+  '@x402/core@2.34.0':
     dependencies:
       zod: 4.6.7
 
-  '@x402/evm@2.33.0(typescript@7.0.2)':
+  '@x402/evm@2.34.0(typescript@7.0.2)':
     dependencies:
-      '@x402/core': 2.33.0
-      viem: 2.58.10(typescript@7.0.2)(zod@4.6.7)
+      '@x402/core': 2.34.0
+      viem: 2.58.13(typescript@7.0.2)(zod@4.6.7)
       zod: 4.6.7
     transitivePeerDependencies:
       - bufferutil
+      - fastslhdsa
       - mppx
       - typescript
       - utf-8-validate
 
-  '@x402/extensions@2.33.0(typescript@7.0.2)':
+  '@x402/extensions@2.34.0(typescript@7.0.2)':
     dependencies:
       '@noble/curves': 1.9.7
       '@scure/base': 1.2.6
-      '@signinwithethereum/siwe': 4.2.1(viem@2.58.10(typescript@7.0.2)(zod@4.6.7))
-      '@x402/core': 2.33.0
+      '@signinwithethereum/siwe': 4.2.1(viem@2.58.13(typescript@7.0.2)(zod@4.6.7))
+      '@x402/core': 2.34.0
       ajv: 8.20.0
       jose: 5.10.0
       tweetnacl: 1.0.3
-      viem: 2.58.10(typescript@7.0.2)(zod@4.6.7)
+      viem: 2.58.13(typescript@7.0.2)(zod@4.6.7)
       zod: 4.6.7
     transitivePeerDependencies:
       - bufferutil
       - ethers
+      - fastslhdsa
       - mppx
       - typescript
       - utf-8-validate
 
-  '@x402/fetch@2.33.0':
+  '@x402/fetch@2.34.0':
     dependencies:
-      '@x402/core': 2.33.0
+      '@x402/core': 2.34.0
 
-  '@x402/hono@2.33.0(hono@4.13.24)(typescript@7.0.2)':
+  '@x402/hono@2.34.0(hono@4.13.24)(typescript@7.0.2)':
     dependencies:
-      '@x402/core': 2.33.0
-      '@x402/extensions': 2.33.0(typescript@7.0.2)
+      '@x402/core': 2.34.0
+      '@x402/extensions': 2.34.0(typescript@7.0.2)
       hono: 4.13.24
     transitivePeerDependencies:
       - bufferutil
       - ethers
+      - fastslhdsa
       - mppx
       - typescript
       - utf-8-validate
@@ -2799,12 +2812,12 @@ snapshots:
     dependencies:
       mime-db: 1.52.0
 
-  miniflare@5.20261208.1(@types/node@26.6.11):
+  miniflare@5.20261208.1(@types/node@26.6.12):
     dependencies:
       '@cloudflare/workers-types': 5.20261208.1
       '@cspotcode/source-map-support': 0.8.1
       '@types/ws': 8.5.10
-      sharp: 0.35.5(@types/node@26.6.11)
+      sharp: 0.35.5(@types/node@26.6.12)
       undici: 8.13.1
       workerd: 1.20261208.1
       ws: 8.23.1
@@ -2845,12 +2858,13 @@ snapshots:
 
   obug@3.0.0: {}
 
-  ox@0.14.67(typescript@7.0.2)(zod@4.6.7):
+  ox@0.16.4(typescript@7.0.2)(zod@4.6.7):
     dependencies:
       '@adraffy/ens-normalize': 1.11.1
       '@noble/ciphers': 1.3.0
       '@noble/curves': 1.9.1
       '@noble/hashes': 1.8.0
+      '@noble/post-quantum': 0.4.1
       '@scure/bip32': 1.7.0
       '@scure/bip39': 1.6.0
       abitype: 1.2.3(typescript@7.0.2)(zod@4.6.7)
@@ -2876,12 +2890,12 @@ snapshots:
       mlly: 1.8.2
       pathe: 2.0.3
 
-  postcss-load-config@6.0.1(postcss@8.5.34)(tsx@4.23.15):
+  postcss-load-config@6.0.1(postcss@8.5.34)(tsx@4.23.16):
     dependencies:
       lilconfig: 3.1.3
     optionalDependencies:
       postcss: 8.5.34
-      tsx: 4.23.15
+      tsx: 4.23.16
 
   postcss@8.5.34:
     dependencies:
@@ -2983,7 +2997,7 @@ snapshots:
 
   semver@7.8.6: {}
 
-  sharp@0.35.5(@types/node@26.6.11):
+  sharp@0.35.5(@types/node@26.6.12):
     dependencies:
       '@img/colour': 1.1.0
       detect-libc: 2.1.2
@@ -3014,7 +3028,7 @@ snapshots:
       '@img/sharp-win32-arm64': 0.35.5
       '@img/sharp-win32-ia32': 0.35.5
       '@img/sharp-win32-x64': 0.35.5
-      '@types/node': 26.6.11
+      '@types/node': 26.6.12
 
   source-map-js@1.3.0: {}
 
@@ -3058,7 +3072,7 @@ snapshots:
   tslib@2.9.1:
     optional: true
 
-  tsup@9.0.0(postcss@8.5.34)(tsx@4.23.15)(typescript@7.0.2):
+  tsup@9.0.0(postcss@8.5.34)(tsx@4.23.16)(typescript@7.0.2):
     dependencies:
       bundle-require: 5.1.0(esbuild@0.28.2)
       cac: 7.1.1
@@ -3069,7 +3083,7 @@ snapshots:
       joycon: 3.1.1
       obug: 3.0.0
       picocolors: 1.1.1
-      postcss-load-config: 6.0.1(postcss@8.5.34)(tsx@4.23.15)
+      postcss-load-config: 6.0.1(postcss@8.5.34)(tsx@4.23.16)
       resolve-from: 5.0.0
       rollup: 4.70.1
       source-map-js: 1.3.0
@@ -3085,7 +3099,7 @@ snapshots:
       - tsx
       - yaml
 
-  tsx@4.23.15:
+  tsx@4.23.16:
     dependencies:
       esbuild: 0.28.2
     optionalDependencies:
@@ -3128,7 +3142,7 @@ snapshots:
     dependencies:
       pathe: 2.0.3
 
-  viem@2.58.10(typescript@7.0.2)(zod@4.6.7):
+  viem@2.58.13(typescript@7.0.2)(zod@4.6.7):
     dependencies:
       '@noble/curves': 1.9.1
       '@noble/hashes': 1.8.0
@@ -3136,16 +3150,17 @@ snapshots:
       '@scure/bip39': 1.6.0
       abitype: 1.2.3(typescript@7.0.2)(zod@4.6.7)
       isows: 1.0.7(ws@8.23.1)
-      ox: 0.14.67(typescript@7.0.2)(zod@4.6.7)
+      ox: 0.16.4(typescript@7.0.2)(zod@4.6.7)
       ws: 8.23.1
     optionalDependencies:
       typescript: 7.0.2
     transitivePeerDependencies:
       - bufferutil
+      - fastslhdsa
       - utf-8-validate
       - zod
 
-  vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15):
+  vite@8.4.1(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -3153,16 +3168,16 @@ snapshots:
       rolldown: 1.3.4
       tinyglobby: 0.2.17
     optionalDependencies:
-      '@types/node': 26.6.11
+      '@types/node': 26.6.12
       esbuild: 0.28.2
       fsevents: 2.3.3
       napi-windows-process-start-time: 0.1.0
-      tsx: 4.23.15
+      tsx: 4.23.16
 
-  vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15)):
+  vitest@5.1.2(@types/node@26.6.12)(vite@8.4.1(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15))
+      '@vitest/mocker': 5.1.2(vite@8.4.1(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -3173,10 +3188,10 @@ snapshots:
       tinybench: 6.2.5
       tinyexec: 1.4.0
       tinyglobby: 0.2.17
-      vite: 8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15)
+      vite: 8.4.1(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)
       why-is-node-running: 3.2.1
     optionalDependencies:
-      '@types/node': 26.6.11
+      '@types/node': 26.6.12
     transitivePeerDependencies:
       - msw
 
@@ -3199,18 +3214,18 @@ snapshots:
       '@cloudflare/workerd-linux-arm64': 1.20261208.1
       '@cloudflare/workerd-windows-64': 1.20261208.1
 
-  wrangler@4.173.1(@types/node@26.6.11)(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15))):
+  wrangler@4.173.1(@types/node@26.6.12)(vitest@5.1.2(@types/node@26.6.12)(vite@8.4.1(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))):
     dependencies:
       '@cloudflare/kv-asset-handler': 0.5.1
       '@cloudflare/unenv-preset': 2.16.2(unenv@2.0.0-rc.24)(workerd@1.20261208.1)
       '@cloudflare/workers-types': 5.20261208.1
-      '@cloudflare/workers-utils': 0.64.0(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15)))
+      '@cloudflare/workers-utils': 0.64.0(vitest@5.1.2(@types/node@26.6.12)(vite@8.4.1(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)))
       '@cspotcode/source-map-support': 0.8.1
       '@types/yargs': 17.0.24
       cloudflare: 5.2.0
       devtools-protocol: 0.0.1182435
       esbuild: 0.28.2
-      miniflare: 5.20261208.1(@types/node@26.6.11)
+      miniflare: 5.20261208.1(@types/node@26.6.12)
       path-to-regexp: 6.3.0
       undici: 8.13.1
       unenv: 2.0.0-rc.24
