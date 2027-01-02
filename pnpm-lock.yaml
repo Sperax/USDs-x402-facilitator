@@ -18,7 +18,7 @@ importers:
     dependencies:
       '@hono/node-server':
         specifier: ^2.2.0
-        version: 2.2.0(hono@4.13.27)
+        version: 2.2.0(hono@4.13.28)
       '@x402/core':
         specifier: ~2.35.0
         version: 2.35.0
@@ -29,8 +29,8 @@ importers:
         specifier: ~2.35.0
         version: 2.35.0(typescript@7.1.2)
       hono:
-        specifier: ^4.13.27
-        version: 4.13.27
+        specifier: ^4.13.28
+        version: 4.13.28
       viem:
         specifier: ^2.58.15
         version: 2.58.15(typescript@7.1.2)(zod@4.6.7)
@@ -49,7 +49,7 @@ importers:
         version: 2.35.0
       '@x402/hono':
         specifier: ~2.35.0
-        version: 2.35.0(hono@4.13.27)(typescript@7.1.2)
+        version: 2.35.0(hono@4.13.28)(typescript@7.1.2)
       tsup:
         specifier: ^9.0.0
         version: 9.0.0(postcss@8.5.34)(tsx@4.23.16)(typescript@7.1.2)
@@ -1235,8 +1235,8 @@ packages:
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
     os: [darwin]
 
-  hono@4.13.27:
-    resolution: {integrity: sha512-5C6wX4P3eIpQpE7bLNu5ED904q9OrKPP4DkXBlu/PAW20332ttTi/bbZF9j5PC60g7jkSxe6BOzkB6XLciq2mQ==}
+  hono@4.13.28:
+    resolution: {integrity: sha512-LasKPaq2ZPkVTAOZj374th7lD1UXJx3Pl6dBmGzMi1KAoLd9JIiRABP8mlA3oKKF5JQmVD3EtBMUjVY6CtCwtw==}
     engines: {node: '>=16.9.0'}
 
   isows@1.0.7:
@@ -1825,9 +1825,9 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@hono/node-server@2.2.0(hono@4.13.27)':
+  '@hono/node-server@2.2.0(hono@4.13.28)':
     dependencies:
-      hono: 4.13.27
+      hono: 4.13.28
 
   '@img/colour@1.1.0': {}
 
@@ -2358,11 +2358,11 @@ snapshots:
     dependencies:
       '@x402/core': 2.35.0
 
-  '@x402/hono@2.35.0(hono@4.13.27)(typescript@7.1.2)':
+  '@x402/hono@2.35.0(hono@4.13.28)(typescript@7.1.2)':
     dependencies:
       '@x402/core': 2.35.0
       '@x402/extensions': 2.35.0(typescript@7.1.2)
-      hono: 4.13.27
+      hono: 4.13.28
     transitivePeerDependencies:
       - bufferutil
       - ethers
@@ -2478,7 +2478,7 @@ snapshots:
   fsevents@2.3.3:
     optional: true
 
-  hono@4.13.27: {}
+  hono@4.13.28: {}
 
   isows@1.0.7(ws@8.23.1):
     dependencies:
